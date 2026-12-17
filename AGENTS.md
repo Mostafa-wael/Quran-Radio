@@ -19,7 +19,7 @@ Read these first, they are the source of truth:
 ## Layout
 
 | Path | What it does |
-|------|--------------|
+| ---- | ------------ |
 | `src/extension.ts` | Activation, wires commands, status bar, reminder, the "Quran Radio" output channel |
 | `src/commands.ts` | Command ID constants (a unit test checks them against `package.json`) |
 | `src/catalog.ts` | Stations (live and recited), surah list, URL builders, mp3quran.net fallbacks |
