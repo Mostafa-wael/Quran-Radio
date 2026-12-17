@@ -1,6 +1,6 @@
 name: Release
 
-# Bump "version" in package.json, merge, then push a matching tag: git tag v1.0.1 && git push origin v1.0.1
+# Full process: RELEASING.md. In short: npm run release:patch, PR, merge, then push the tag it prints.
 on:
   push:
     tags: ["v*.*.*"]
@@ -45,11 +45,13 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $pkg"
             exit 1
           fi
+      - name: CHANGELOG.md must have notes for this version
+        run: node scripts/changelog.mjs notes "${GITHUB_REF_NAME#v}" > release-notes.md
       - run: npm ci
       - run: npx vsce package --out "quranradio-${GITHUB_REF_NAME}.vsix"
       - name: Publish to VS Code Marketplace (Trusted Publishing)
         run: npx vsce publish --oidc --packagePath "quranradio-${GITHUB_REF_NAME}.vsix"
       - name: GitHub release
-        run: gh release create "$GITHUB_REF_NAME" "quranradio-${GITHUB_REF_NAME}.vsix" --generate-notes --verify-tag
+        run: gh release create "$GITHUB_REF_NAME" "quranradio-${GITHUB_REF_NAME}.vsix" --notes-file release-notes.md --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}
