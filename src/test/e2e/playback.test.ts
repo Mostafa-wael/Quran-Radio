@@ -86,8 +86,17 @@ describe("playback with real ffplay (manual pre-release check)", function () {
     await config().update("player", undefined, vscode.ConfigurationTarget.Global);
   });
 
-  it("play starts ffplay with the live radio, stop ends it", async () => {
-    await vscode.commands.executeCommand(ids.play);
+  it("playing the live radio starts ffplay, stop ends it", async () => {
+    // the VLC suite leaves another station selected, so pick the live one; changeRadio starts playback itself
+    const win = vscode.window as unknown as Record<string, unknown>;
+    const original = win.showQuickPick;
+    const picks = ["Amazing short Recitations"];
+    win.showQuickPick = async () => picks.shift();
+    try {
+      await vscode.commands.executeCommand(ids.changeRadio);
+    } finally {
+      win.showQuickPick = original;
+    }
     await sleep(15000);
     assert.strictEqual(ffplays().length, 1, `live radio not playing after 15s: ${JSON.stringify(running("ffplay"))}`);
     await vscode.commands.executeCommand(ids.stop);
