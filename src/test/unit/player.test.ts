@@ -87,9 +87,15 @@ describe("resolvePlayer", () => {
     assert.deepStrictEqual(pick({ player: "vlc", vlcPath: "/old/vlc", playerPath: "/new/vlc" }), { id: "vlc", command: "/new/vlc" });
     assert.deepStrictEqual(pick({ player: "mpv", vlcPath: "/old/vlc" }, installed("mpv")), { id: "mpv", command: "/found/mpv" });
   });
-  it("auto with vlc_path or playerPath stays on VLC, even if mpv is installed", () => {
+  it("auto with vlc_path or a VLC-named playerPath stays on VLC, even if mpv is installed", () => {
     assert.deepStrictEqual(pick({ player: "auto", vlcPath: "/old/vlc" }, installed("mpv")), { id: "vlc", command: "/old/vlc" });
-    assert.deepStrictEqual(pick({ player: "auto", playerPath: "/p/vlc" }, installed("mpv")), { id: "vlc", command: "/p/vlc" });
+    assert.deepStrictEqual(pick({ player: "auto", playerPath: "/opt/vlc/vlc" }, installed("mpv")), { id: "vlc", command: "/opt/vlc/vlc" });
+  });
+  it("auto picks the player from playerPath's file name, VLC when unknown", () => {
+    assert.deepStrictEqual(pick({ player: "auto", playerPath: "/usr/bin/mpv" }), { id: "mpv", command: "/usr/bin/mpv" });
+    assert.deepStrictEqual(pick({ player: "auto", playerPath: "C:\\tools\\FFPLAY.EXE" }), { id: "ffplay", command: "C:\\tools\\FFPLAY.EXE" });
+    assert.deepStrictEqual(pick({ player: "auto", playerPath: "/opt/custom/myplayer" }), { id: "vlc", command: "/opt/custom/myplayer" });
+    assert.deepStrictEqual(pick({ player: "auto", playerPath: "/usr/bin/mpv", vlcPath: "/old/vlc" }), { id: "mpv", command: "/usr/bin/mpv" });
   });
   it("auto picks the first installed in order vlc > mpv > ffplay", () => {
     assert.strictEqual(pick({ player: "auto" }, installed("ffplay", "mpv", "vlc"))!.id, "vlc");

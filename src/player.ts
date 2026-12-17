@@ -109,6 +109,12 @@ export function findPlayer(
   return [...known, ...onPath].find((p) => exists(p));
 }
 
+/** The player whose binary name matches the path's file name (ignoring case and ".exe"), else VLC. */
+function playerForPath(p: string): PlayerDef {
+  const name = path.win32.basename(p).toLowerCase().replace(/\.exe$/, "");
+  return players.find((x) => x.binaries.other === name) ?? players[0];
+}
+
 export interface PlayerSettings {
   player: string; // "auto" or a player id
   playerPath?: string;
@@ -125,9 +131,11 @@ export function resolvePlayer(
 ): { player: PlayerDef; command: string } | undefined {
   const vlc = players[0];
   if (s.player === "auto") {
-    const custom = s.playerPath || s.vlcPath; // a user with vlc_path stays on VLC
-    if (custom) {
-      return { player: vlc, command: custom };
+    if (s.playerPath) {
+      return { player: playerForPath(s.playerPath), command: s.playerPath };
+    }
+    if (s.vlcPath) {
+      return { player: vlc, command: s.vlcPath }; // a user with vlc_path stays on VLC
     }
     for (const player of players) {
       const command = find(player.id);

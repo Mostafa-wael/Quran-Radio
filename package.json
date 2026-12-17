@@ -50,7 +50,7 @@
       "title": "Quran Radio",
       "properties": {
         "quranradio.player": {
-          "description": "Media player used to play the audio. \"auto\" uses VLC if \"vlc_path\" or \"playerPath\" is set, otherwise the first installed of VLC, mpv and ffplay.",
+          "description": "Media player used to play the audio. \"auto\" uses the player at \"playerPath\" (recognized by its file name) or \"vlc_path\" if set, otherwise the first installed of VLC, mpv and ffplay.",
           "type": "string",
           "enum": ["auto", "vlc", "mpv", "ffplay"],
           "default": "auto"
