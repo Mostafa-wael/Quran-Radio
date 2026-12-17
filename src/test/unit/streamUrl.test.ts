@@ -1,0 +1,76 @@
+import * as assert from "assert";
+import { buildStreamUrl, noSurahRadios } from "../../streamUrl";
+import { radios, surahs, surahMap } from "../../surahsAndReciters";
+
+// Current URL for every radio at surah 2. Pins today's behaviour so refactors can't break a station silently.
+const expectedAtSurah2 = new Map<string, string>([
+  ["AbdulBaset AbdulSamad [Rewayat-Warsh-A-n-Nafi]", "https://server7.mp3quran.net/basit/Rewayat-Warsh-A-n-Nafi/002.mp3"],
+  ["AbdulBaset AbdulSamad [Murattal]", "https://cdn.islamic.network/quran/audio-surah/128/ar.abdulbasitmurattal/2.mp3"],
+  ["AbdulBaset AbdulSamad [Mujawwad]", "https://cdn.islamic.network/quran/audio-surah/128/ar.abdulbasitmujawwad/2.mp3"],
+  ["Amazing short Recitations", "https://qurango.net/radio/tarateel"],
+  ["Ahmed ibn Ali al-Ajamy", "https://cdn.islamic.network/quran/audio-surah/128/ar.ahmedalajmi/2.mp3"],
+  ["Ayman Swed", "https://cdn.islamic.network/quran/audio-surah/128/ar.aymanswed/2.mp3"],
+  ["Bandar Balila", "https://cdn.islamic.network/quran/audio-surah/128/ar.bandarbalila/2.mp3"],
+  ["Beautiful Recitations", "https://qurango.net/radio/salma"],
+  ["Laayoun El Kouchi", "https://cdn.islamic.network/quran/audio-surah/128/ar.laayounelkouchi/2.mp3"],
+  ["Ra'ad Al-Kurdi", "https://server6.mp3quran.net/kurdi/002.mp3"],
+  ["Mahmoud Khalil Al-Husary", "https://server13.mp3quran.net/husr/002.mp3"],
+  ["Mahmoud Khalil Al-Husary [Rewayat-Warsh-A-n-Nafi]", "https://server13.mp3quran.net/husr/Rewayat-Warsh-A-n-Nafi/002.mp3"],
+  ["Mahmoud Khalil Al-Husary [Mujawwad]", "https://server13.mp3quran.net/husr/Almusshaf-Al-Mojawwad/002.mp3"],
+  ["Mahmud Ali Al Banna", "https://cdn.islamic.network/quran/audio-surah/128/ar.mahmoudalialbanna/2.mp3"],
+  ["Mashary Rashid Alafasy", "https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/2.mp3"],
+  ["Mohamed Al-Tablawi", "https://cdn.islamic.network/quran/audio-surah/128/ar.mohamedtablawi/2.mp3"],
+  ["Muhammad Siddeeq al-Minshawi [Mujawwad]", "https://cdn.islamic.network/quran/audio-surah/128/ar.muhammadsiddiqalminshawimujawwad/2.mp3"],
+  ["Mostafa Ismaeel", "https://cdn.islamic.network/quran/audio-surah/128/ar.mustafaismail/2.mp3"],
+  ["Mix Recitations", "https://Qurango.net/radio/mix"],
+  ["Nasser Alqatami", "https://cdn.islamic.network/quran/audio-surah/128/ar.nasseralqatami/2.mp3"],
+  ["Yasser Al_Dosari", "https://cdn.islamic.network/quran/audio-surah/128/ar.yasseraldossari/2.mp3"],
+  ["Yasser Salama", "https://cdn.islamic.network/quran/audio-surah/128/ar.yassersalama/2.mp3"],
+]);
+
+describe("buildStreamUrl", () => {
+  it("covers every radio in the picker", () => {
+    assert.deepStrictEqual([...radios].sort(), [...expectedAtSurah2.keys()].sort());
+  });
+
+  for (const [radio, url] of expectedAtSurah2) {
+    it(`builds the URL for ${radio}`, () => {
+      assert.strictEqual(buildStreamUrl(radio, 2), url);
+    });
+  }
+
+  it("never produces an undefined segment for the first and last surah", () => {
+    for (const radio of radios) {
+      for (const n of [1, 114]) {
+        const url = buildStreamUrl(radio, n);
+        assert.ok(url.startsWith("https://"), url);
+        assert.ok(!url.includes("undefined"), url);
+      }
+    }
+  });
+
+  it("live radios ignore the surah number", () => {
+    for (const radio of noSurahRadios) {
+      assert.strictEqual(buildStreamUrl(radio, 0), buildStreamUrl(radio, 50));
+    }
+  });
+});
+
+describe("surahs", () => {
+  it("has all 114 surahs, unique, in mushaf order", () => {
+    assert.strictEqual(surahs.length, 114);
+    assert.strictEqual(new Set(surahs).size, 114);
+    assert.strictEqual(surahMap.get("Al-Fatihah"), 1);
+    assert.strictEqual(surahMap.get("Yunus"), 10);
+    assert.strictEqual(surahMap.get("Al-Lail"), 92);
+    assert.strictEqual(surahMap.get("An-Nas"), 114);
+  });
+});
+
+describe("package.json security", () => {
+  it("vlc_path can only be set in user settings, not by a workspace", () => {
+    // vlc_path is run through a shell; a workspace-scoped value would let a cloned repo run commands.
+    const pkg = require("../../../package.json");
+    assert.strictEqual(pkg.contributes.configuration.properties["quranradio.vlc_path"].scope, "machine");
+  });
+});
