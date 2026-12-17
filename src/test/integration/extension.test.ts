@@ -16,9 +16,10 @@ function stubWindow(picks: (string | undefined)[]) {
 }
 
 describe("extension (running in VS Code)", () => {
-  let restore = () => undefined as void;
+  // awaited, so a changed setting is saved back before VS Code exits (it used to leak into the test profile)
+  let restore: () => unknown = () => undefined;
   afterEach(async () => {
-    restore();
+    await restore();
     await vscode.commands.executeCommand("quranradio.stop");
   });
 
@@ -55,9 +56,9 @@ describe("extension (running in VS Code)", () => {
     const previous = config.inspect("vlc_path")?.globalValue;
     await config.update("vlc_path", "/no/such/vlc", vscode.ConfigurationTarget.Global);
     const s = stubWindow([]);
-    restore = () => {
+    restore = async () => {
       s.restore();
-      void config.update("vlc_path", previous, vscode.ConfigurationTarget.Global);
+      await config.update("vlc_path", previous, vscode.ConfigurationTarget.Global);
     };
     await vscode.commands.executeCommand("quranradio.play");
     for (let i = 0; i < 50 && s.shown.length === 0; i++) {
@@ -71,9 +72,9 @@ describe("extension (running in VS Code)", () => {
     const config = vscode.workspace.getConfiguration("quranradio");
     const previous = config.inspect("reminderInterval")?.globalValue;
     const s = stubWindow([]);
-    restore = () => {
+    restore = async () => {
       s.restore();
-      void config.update("reminderInterval", previous, vscode.ConfigurationTarget.Global);
+      await config.update("reminderInterval", previous, vscode.ConfigurationTarget.Global);
     };
     const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
     await config.update("reminderInterval", 0.0002, vscode.ConfigurationTarget.Global); // ~0.7s
