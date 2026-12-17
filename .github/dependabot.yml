@@ -10,6 +10,9 @@ updates:
     ignore:
       # must stay <= engines.vscode in package.json, or vsce refuses to package
       - dependency-name: "@types/vscode"
+      # newer Node types would allow APIs missing from the Node bundled with older VS Code
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
