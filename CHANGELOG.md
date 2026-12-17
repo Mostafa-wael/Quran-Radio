@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-17
+
+### Added
+
+- A "Quran Radio" output channel (View > Output) logs what's playing and any errors, which helps when reporting a problem.
+
 ### Fixed
 
 - Surahs missing on the main audio server now play from mp3quran.net when it has the same recitation. This affected 24 of Bandar Balila's surahs.
