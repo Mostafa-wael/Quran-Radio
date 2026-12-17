@@ -70,7 +70,7 @@
     "test:integration": "vscode-test",
     "test": "npm run compile && npm run test:unit && npm run test:integration",
     "package": "vsce package",
-    "test:scripts": "node --test scripts/",
+    "test:scripts": "node --test scripts/changelog.test.mjs",
     "release:patch": "node scripts/changelog.mjs prepare patch",
     "release:minor": "node scripts/changelog.mjs prepare minor",
     "release:major": "node scripts/changelog.mjs prepare major"
