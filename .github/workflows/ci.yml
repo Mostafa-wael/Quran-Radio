@@ -44,7 +44,7 @@ jobs:
           code=true
           files=""
           if [ -n "$base" ] && files=$(git diff --name-only "$base" HEAD); then
-            if [ -n "$files" ] && ! printf '%s\n' "$files" | grep -qvE '(\.md$|^LICENSE$)'; then code=false; fi
+            if [ -n "$files" ] && ! grep -qvE '(\.md$|^LICENSE$)' <<<"$files"; then code=false; fi
           fi
           printf 'Changed files:\n%s\n' "${files:-<unknown>}"
           echo "code=$code" | tee -a "$GITHUB_OUTPUT"
