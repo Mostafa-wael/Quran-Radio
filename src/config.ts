@@ -1,13 +1,18 @@
 import * as vscode from "vscode";
-import { defaultVlcPath } from "./player";
+import { resolvePlayer } from "./player";
 
 export const appName = "quranradio";
 
 const settings = () => vscode.workspace.getConfiguration(appName);
 
-/** "vlc_path" setting, else the default VLC path for this OS. Read on every play. */
-export function getVlcPath(): string {
-  return settings().get<string>("vlc_path") || defaultVlcPath();
+/** The player and command from the settings, read on every play. Undefined when "auto" finds none installed. */
+export function getPlayer() {
+  const c = settings();
+  return resolvePlayer({
+    player: c.get<string>("player") || "auto",
+    playerPath: c.get<string>("playerPath"),
+    vlcPath: c.get<string>("vlc_path"),
+  });
 }
 
 /** Reminder interval in hours; 0 or unset means off. */

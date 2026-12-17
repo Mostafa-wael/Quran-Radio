@@ -19,6 +19,7 @@ A simple vs code extension to listen to Quran recitation.
 - Install **vlc** as it is required for playing the audio.
   - Linux: `snap install vlc` or `sudo apt install vlc`
   - Windows: [Follow This link](https://www.videolan.org/vlc/download-windows.html)
+- **mpv**, **ffplay** and **mpg123** work too, and the first one found is used. To pick one, set `quranradio.player` to `vlc`, `mpv`, `ffplay` or `mpg123`, and set `quranradio.playerPath` if it is not found automatically.
 ## Demo
 
 https://user-images.githubusercontent.com/56788883/188315090-716ea2e0-0e95-4324-afb8-d69203cab50a.mp4

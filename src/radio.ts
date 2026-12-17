@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { get as fetch } from "https";
 import { stations, surahs, surahNumber } from "./catalog";
-import { getVlcPath } from "./config";
+import { getPlayer } from "./config";
 import { play, stop } from "./player";
 import { firstPlayable } from "./probe";
 
@@ -34,25 +34,32 @@ export async function playStream() {
     vscode.window.showInformationMessage("Can't play, no internet connection.");
     return;
   }
-  const vlcPath = getVlcPath();
+  const resolved = getPlayer();
+  if (!resolved) {
+    vscode.window.showErrorMessage(
+      'Quran Radio: no supported media player found. Install VLC, mpv, ffplay or mpg123, or set "quranradio.player" and "quranradio.playerPath".'
+    );
+    return;
+  }
+  const { player, command } = resolved;
   const url = source.live ? source.urls[0] : await firstPlayable(source.urls);
   log(url ? `source: ${url}` : `no playable source for "${source.name}"`);
   if (!url) {
     vscode.window.showErrorMessage(`Quran Radio: "${source.name}" isn't available right now. Pick another surah or reciter.`);
     return;
   }
-  log(`play ${url} with VLC at "${vlcPath}"`);
-  play(vlcPath, url, {
+  log(`play ${url} with ${player.name} at "${command}"`);
+  play(command, player.args(url), {
     log,
     onError: (err) => {
       vscode.window.showErrorMessage(
-        `Quran Radio: could not start VLC at "${vlcPath}" (${err.message}). Install VLC or set "quranradio.vlc_path" in your user settings.`
+        `Quran Radio: could not start ${player.name} at "${command}" (${err.message}). Install ${player.name} or set "quranradio.playerPath" in your user settings.`
       );
     },
   });
 }
 
-/** Command: quranradio.stop. Only stops the VLC this extension started. */
+/** Command: quranradio.stop. Only stops the player this extension started. */
 export async function stopStream() {
   log("stop");
   stop();
