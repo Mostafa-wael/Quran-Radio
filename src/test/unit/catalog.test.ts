@@ -81,6 +81,10 @@ describe("package.json security", () => {
     const pkg = require("../../../package.json");
     assert.strictEqual(pkg.contributes.configuration.properties["quranradio.vlc_path"].scope, "machine");
   });
+  it("playerPath is also machine scoped, for the same reason", () => {
+    const pkg = require("../../../package.json");
+    assert.strictEqual(pkg.contributes.configuration.properties["quranradio.playerPath"].scope, "machine");
+  });
 });
 
 describe("mp3quran.net fallbacks", () => {

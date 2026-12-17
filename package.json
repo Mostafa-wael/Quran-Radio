@@ -49,8 +49,19 @@
     "configuration": {
       "title": "Quran Radio",
       "properties": {
+        "quranradio.player": {
+          "description": "Media player used to play the audio. \"auto\" uses VLC if \"vlc_path\" or \"playerPath\" is set, otherwise the first installed of VLC, mpv and ffplay.",
+          "type": "string",
+          "enum": ["auto", "vlc", "mpv", "ffplay"],
+          "default": "auto"
+        },
+        "quranradio.playerPath": {
+          "description": "Path to the executable of the selected player. Leave empty to find it automatically.",
+          "type": "string",
+          "scope": "machine"
+        },
         "quranradio.vlc_path": {
-          "description": "vlc executable path",
+          "description": "VLC executable path. Used when the player is VLC and \"playerPath\" is empty.",
           "type": "string",
           "scope": "machine"
         },

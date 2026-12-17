@@ -4,18 +4,19 @@ import * as assert from "assert";
 import * as vscode from "vscode";
 import { spawn, execSync, ChildProcess } from "child_process";
 import { commands as ids } from "../../commands";
-import { defaultVlcPath } from "../../player";
+import { findPlayer } from "../../player";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Running VLC processes as "pid command line". */
-function vlcs(): string[] {
+/** Running processes named `name`, as "pid command line". */
+function running(name: string): string[] {
   try {
-    return execSync("pgrep -ax vlc", { encoding: "utf8" }).split("\n").filter((l) => l);
+    return execSync(`pgrep -ax ${name}`, { encoding: "utf8" }).split("\n").filter((l) => l);
   } catch {
     return []; // pgrep exits 1 when nothing matches
   }
 }
+const vlcs = () => running("vlc");
 const playing = (needle: string) => vlcs().filter((l) => l.includes(needle));
 
 describe("playback with real VLC (manual pre-release check)", function () {
@@ -28,7 +29,7 @@ describe("playback with real VLC (manual pre-release check)", function () {
     await vscode.extensions.getExtension("MostafaWael.quranradio")!.activate();
     await vscode.workspace.getConfiguration("quranradio").update("vlc_path", undefined, vscode.ConfigurationTarget.Global);
     // stands in for a VLC the user opened themselves
-    bystander = spawn(defaultVlcPath(), ["--intf", "dummy"], { stdio: "ignore" });
+    bystander = spawn(findPlayer("vlc") ?? "vlc", ["--intf", "dummy"], { stdio: "ignore" });
     await sleep(3000);
   });
 
@@ -65,5 +66,32 @@ describe("playback with real VLC (manual pre-release check)", function () {
     await sleep(3000);
     assert.strictEqual(playing("ar.alafasy").length, 0, "surah player still running after stop");
     assert.strictEqual(bystander?.exitCode, null, "user's VLC was killed");
+  });
+});
+
+describe("playback with real ffplay (manual pre-release check)", function () {
+  const config = () => vscode.workspace.getConfiguration("quranradio");
+  const live = "qurango.net/radio/tarateel";
+  const ffplays = () => running("ffplay").filter((l) => l.includes(live));
+
+  before(async function () {
+    if (process.platform !== "linux" || !findPlayer("ffplay")) {
+      this.skip();
+    }
+    await vscode.extensions.getExtension("MostafaWael.quranradio")!.activate();
+    await config().update("player", "ffplay", vscode.ConfigurationTarget.Global);
+  });
+
+  after(async () => {
+    await config().update("player", undefined, vscode.ConfigurationTarget.Global);
+  });
+
+  it("play starts ffplay with the live radio, stop ends it", async () => {
+    await vscode.commands.executeCommand(ids.play);
+    await sleep(15000);
+    assert.strictEqual(ffplays().length, 1, `live radio not playing after 15s: ${JSON.stringify(running("ffplay"))}`);
+    await vscode.commands.executeCommand(ids.stop);
+    await sleep(3000);
+    assert.strictEqual(ffplays().length, 0, "ffplay still running after stop");
   });
 });

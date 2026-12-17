@@ -1,11 +1,12 @@
 import { spawn, ChildProcess } from "child_process";
 import { existsSync } from "fs";
+import * as path from "path";
 
-// The one VLC process this extension started. We only ever kill this one.
+// The one player process this extension started. We only ever kill this one.
 let child: ChildProcess | undefined;
 
 export interface PlayerEvents {
-  onError(err: Error): void; // could not start (e.g. VLC not installed)
+  onError(err: Error): void; // could not start (e.g. player not installed)
   onExit?(): void; // stopped by itself (e.g. surah finished), not via stop()
   log?(msg: string): void;
 }
@@ -33,29 +34,126 @@ function setState(next: PlayState) {
   }
 }
 
+type PerOs = { win32?: string[]; darwin?: string[]; linux?: string[] };
+
 /**
- * Default VLC location per OS, first existing candidate wins, else "vlc" from PATH.
+ * Supported players, in the order "auto" tries them. To add one: add an entry here, its id to the
+ * "quranradio.player" enum in package.json, and a line to the README.
  */
-export function defaultVlcPath(platform: NodeJS.Platform = process.platform, exists: (p: string) => boolean = existsSync): string {
-  const candidates =
-    platform === "win32" ? ["C:\\Program Files\\VideoLAN\\VLC\\vlc.exe", "C:\\Program Files (x86)\\VideoLAN\\VLC\\vlc.exe"]
-    : platform === "darwin" ? ["/Applications/VLC.app/Contents/MacOS/VLC"]
-    : ["/snap/bin/vlc", "/usr/bin/vlc"];
-  return candidates.find((p) => exists(p)) ?? "vlc";
+export const players: {
+  id: string;
+  name: string;
+  binaries: { win32: string; other: string }; // looked up on PATH
+  knownPaths: PerOs; // usual install locations, checked before PATH
+  args: (url: string) => string[];
+}[] = [
+  {
+    id: "vlc",
+    name: "VLC",
+    binaries: { win32: "vlc.exe", other: "vlc" },
+    knownPaths: {
+      win32: ["C:\\Program Files\\VideoLAN\\VLC\\vlc.exe", "C:\\Program Files (x86)\\VideoLAN\\VLC\\vlc.exe"],
+      darwin: ["/Applications/VLC.app/Contents/MacOS/VLC"],
+      linux: ["/snap/bin/vlc", "/usr/bin/vlc"],
+    },
+    args: (url) => [url, "--intf", "dummy", "--play-and-exit"],
+  },
+  {
+    id: "mpv",
+    name: "mpv",
+    binaries: { win32: "mpv.exe", other: "mpv" },
+    knownPaths: {
+      darwin: ["/opt/homebrew/bin/mpv", "/usr/local/bin/mpv"],
+      linux: ["/usr/bin/mpv", "/snap/bin/mpv"],
+    },
+    args: (url) => ["--no-video", "--no-terminal", url],
+  },
+  {
+    id: "ffplay",
+    name: "ffplay",
+    binaries: { win32: "ffplay.exe", other: "ffplay" },
+    knownPaths: {
+      darwin: ["/opt/homebrew/bin/ffplay", "/usr/local/bin/ffplay"],
+      linux: ["/usr/bin/ffplay"],
+    },
+    args: (url) => ["-nodisp", "-autoexit", "-loglevel", "quiet", url],
+  },
+];
+
+export type PlayerDef = (typeof players)[number];
+
+const byId = (id: string) => players.find((p) => p.id === id);
+const binaryName = (p: PlayerDef, platform: NodeJS.Platform) => (platform === "win32" ? p.binaries.win32 : p.binaries.other);
+
+/**
+ * Where a player is installed: the first existing known path for this OS, else the first PATH
+ * directory holding its binary, else undefined. The binary name already ends in ".exe" on Windows,
+ * so PATHEXT is not needed.
+ */
+export function findPlayer(
+  id: string,
+  platform: NodeJS.Platform = process.platform,
+  exists: (p: string) => boolean = existsSync,
+  pathEnv: string | undefined = process.env.PATH
+): string | undefined {
+  const player = byId(id);
+  if (!player) {
+    return undefined;
+  }
+  const win = platform === "win32";
+  const known = player.knownPaths[platform as keyof PerOs] ?? [];
+  const onPath = (pathEnv ?? "")
+    .split(win ? ";" : ":")
+    .filter((d) => d)
+    .map((d) => (win ? path.win32 : path.posix).join(d, binaryName(player, platform)));
+  return [...known, ...onPath].find((p) => exists(p));
+}
+
+export interface PlayerSettings {
+  player: string; // "auto" or a player id
+  playerPath?: string;
+  vlcPath?: string; // the older "vlc_path" setting
 }
 
 /**
- * Plays a URL with VLC, replacing whatever this extension was already playing.
+ * Picks the player and the command that starts it, or undefined when "auto" finds none installed.
+ * A named player that isn't found still gets its bare binary name, so the spawn error names it.
+ */
+export function resolvePlayer(
+  s: PlayerSettings,
+  find: (id: string) => string | undefined = findPlayer
+): { player: PlayerDef; command: string } | undefined {
+  const vlc = players[0];
+  if (s.player === "auto") {
+    const custom = s.playerPath || s.vlcPath; // a user with vlc_path stays on VLC
+    if (custom) {
+      return { player: vlc, command: custom };
+    }
+    for (const player of players) {
+      const command = find(player.id);
+      if (command) {
+        return { player, command };
+      }
+    }
+    return undefined;
+  }
+  const player = byId(s.player) ?? vlc;
+  const command = s.playerPath || (player === vlc ? s.vlcPath : "") || find(player.id) || binaryName(player, process.platform);
+  return { player, command };
+}
+
+/**
+ * Runs a player command, replacing whatever this extension was already playing.
  * No shell is involved, so the path and URL are never interpreted as commands.
  */
-export function play(vlcPath: string, url: string, events: PlayerEvents): ChildProcess {
+export function play(command: string, args: string[], events: PlayerEvents): ChildProcess {
   stop();
-  setState("playing"); // before spawn, so the button flips as VLC starts
-  const proc = spawn(vlcPath, [url, "--intf", "dummy", "--play-and-exit"], { stdio: "ignore", windowsHide: true });
+  setState("playing"); // before spawn, so the button flips as the player starts
+  const proc = spawn(command, args, { stdio: "ignore", windowsHide: true });
   child = proc;
   // events from a replaced or stopped process are ignored
   proc.on("error", (err) => {
-    events.log?.(`VLC error: ${err.message}`);
+    events.log?.(`player error: ${err.message}`);
     if (child === proc) {
       child = undefined;
       setState("stopped");
@@ -63,7 +161,7 @@ export function play(vlcPath: string, url: string, events: PlayerEvents): ChildP
     }
   });
   proc.on("exit", (code, signal) => {
-    events.log?.(`VLC exit (code ${code}, signal ${signal})`);
+    events.log?.(`player exit (code ${code}, signal ${signal})`);
     if (child === proc) {
       child = undefined;
       setState("stopped");
@@ -73,7 +171,7 @@ export function play(vlcPath: string, url: string, events: PlayerEvents): ChildP
   return proc;
 }
 
-/** Stops the VLC process this extension started, if any. */
+/** Stops the player process this extension started, if any. */
 export function stop(): void {
   const proc = child;
   child = undefined;
