@@ -1,0 +1,49 @@
+name: Release
+
+# Bump "version" in package.json, merge, then push a matching tag: git tag v1.0.1 && git push origin v1.0.1
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: marketplace # add required reviewers in Settings > Environments to gate releases
+    permissions:
+      contents: write # create the GitHub release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tag must match package.json version
+        run: |
+          pkg="v$(node -p "require('./package.json').version")"
+          if [ "$pkg" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $pkg"
+            exit 1
+          fi
+      - run: npm ci
+      - run: npx vsce package --out "quranradio-${GITHUB_REF_NAME}.vsix"
+      - name: Publish to VS Code Marketplace
+        run: npx vsce publish --packagePath "quranradio-${GITHUB_REF_NAME}.vsix"
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      - name: GitHub release
+        run: gh release create "$GITHUB_REF_NAME" "quranradio-${GITHUB_REF_NAME}.vsix" --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}

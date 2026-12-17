@@ -1,7 +1,31 @@
 # Dev-Guide
-## To publish new versions
-1. Update the version number in `package.json`.
-2. Run `sudo npm install -g vsce`.
-3. Run `vsce package` to create a `.vsix` file. Make sure you have node version 14.17.0 or higher.
-4. To update the new version in the marketplace, run `sudo npm cache clean -f`, `sudo npm install -g n`, `sudo n stable`. 
-5. Run `vsce publish` to publish the extension to the marketplace. Or, upload the `.vsix` file to the [marketplace](https://marketplace.visualstudio.com/manage/publishers/mostafawael) manually. You will need to login to your microsoft account.
+
+## Setup and checks
+
+```sh
+npm ci                      # install (npm only, no yarn)
+npm run lint
+npm run compile
+npm run test:unit           # fast, no VS Code needed
+npm run test:integration    # downloads VS Code and runs the extension in it
+```
+
+CI runs all of the above on Linux, Windows and macOS for every PR.
+
+## Release
+
+1. In a PR, bump `version` in `package.json` and add a `CHANGELOG.md` entry. Merge it once CI is green.
+2. Tag the merged commit with the same version and push the tag:
+
+   ```sh
+   git checkout master && git pull --ff-only
+   git tag v1.0.1 && git push origin v1.0.1
+   ```
+
+3. The `Release` workflow runs CI again, checks that the tag matches `package.json`, publishes to the VS Code Marketplace and creates a GitHub release with the `.vsix` attached.
+
+It needs the `VSCE_PAT` secret (an Azure DevOps token with the Marketplace > Manage scope) in the `marketplace` environment or as a repository secret.
+
+## Manual fallback
+
+`npx vsce package` builds a `.vsix` you can upload by hand at the [publisher page](https://marketplace.visualstudio.com/manage/publishers/mostafawael).

@@ -9,3 +9,9 @@ vsc-extension-quickstart.md
 **/.eslintrc.json
 **/*.map
 **/*.ts
+.github/**
+.vscode-test.mjs
+eslint.config.mjs
+dev-guide.md
+package-lock.json
+*.vsix
