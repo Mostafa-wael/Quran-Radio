@@ -11,7 +11,7 @@
   ],
   "publisher": "MostafaWael",
   "icon": "logo.png",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "license": "MIT",
   "engines": {
     "vscode": "^1.50.0"
@@ -52,7 +52,13 @@
         "quranradio.player": {
           "description": "Media player used to play the audio. \"auto\" uses the player at \"playerPath\" (recognized by its file name) or \"vlc_path\" if set, otherwise the first installed of VLC, mpv, ffplay and mpg123.",
           "type": "string",
-          "enum": ["auto", "vlc", "mpv", "ffplay", "mpg123"],
+          "enum": [
+            "auto",
+            "vlc",
+            "mpv",
+            "ffplay",
+            "mpg123"
+          ],
           "default": "auto"
         },
         "quranradio.playerPath": {
