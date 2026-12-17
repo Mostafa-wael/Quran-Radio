@@ -12,6 +12,15 @@ npm run test:integration    # downloads VS Code and runs the extension in it
 
 CI runs all of the above on Linux, Windows and macOS for every PR.
 
+Two more checks run outside the PR pipeline:
+
+```sh
+npm run test:e2e        # manual pre-release check: plays ~20 s of audio with real VLC (Linux)
+npm run check:streams   # after `npm run compile`: checks every station URL still serves audio
+```
+
+`check:streams` also runs every Monday through the **Stream check** workflow; a failed run emails the repo owner.
+
 ## Adding a reciter or radio
 
 Add one line to `stations` in [src/catalog.ts](src/catalog.ts), then add its expected URL to the table in [src/test/unit/catalog.test.ts](src/test/unit/catalog.test.ts).

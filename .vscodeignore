@@ -18,3 +18,4 @@ package-lock.json
 scripts/**
 RELEASING.md
 release-notes.md
+.vscode-test.e2e.mjs
