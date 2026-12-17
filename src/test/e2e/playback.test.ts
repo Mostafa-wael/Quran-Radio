@@ -69,38 +69,40 @@ describe("playback with real VLC (manual pre-release check)", function () {
   });
 });
 
-describe("playback with real ffplay (manual pre-release check)", function () {
-  const config = () => vscode.workspace.getConfiguration("quranradio");
-  const live = "qurango.net/radio/tarateel";
-  const ffplays = () => running("ffplay").filter((l) => l.includes(live));
+for (const name of ["ffplay", "mpg123"]) {
+  describe(`playback with real ${name} (manual pre-release check)`, function () {
+    const config = () => vscode.workspace.getConfiguration("quranradio");
+    const live = "qurango.net/radio/tarateel";
+    const procs = () => running(name).filter((l) => l.includes(live));
 
-  before(async function () {
-    if (process.platform !== "linux" || !findPlayer("ffplay")) {
-      this.skip();
-    }
-    await vscode.extensions.getExtension("MostafaWael.quranradio")!.activate();
-    await config().update("player", "ffplay", vscode.ConfigurationTarget.Global);
-  });
+    before(async function () {
+      if (process.platform !== "linux" || !findPlayer(name)) {
+        this.skip();
+      }
+      await vscode.extensions.getExtension("MostafaWael.quranradio")!.activate();
+      await config().update("player", name, vscode.ConfigurationTarget.Global);
+    });
 
-  after(async () => {
-    await config().update("player", undefined, vscode.ConfigurationTarget.Global);
-  });
+    after(async () => {
+      await config().update("player", undefined, vscode.ConfigurationTarget.Global);
+    });
 
-  it("playing the live radio starts ffplay, stop ends it", async () => {
-    // the VLC suite leaves another station selected, so pick the live one; changeRadio starts playback itself
-    const win = vscode.window as unknown as Record<string, unknown>;
-    const original = win.showQuickPick;
-    const picks = ["Amazing short Recitations"];
-    win.showQuickPick = async () => picks.shift();
-    try {
-      await vscode.commands.executeCommand(ids.changeRadio);
-    } finally {
-      win.showQuickPick = original;
-    }
-    await sleep(15000);
-    assert.strictEqual(ffplays().length, 1, `live radio not playing after 15s: ${JSON.stringify(running("ffplay"))}`);
-    await vscode.commands.executeCommand(ids.stop);
-    await sleep(3000);
-    assert.strictEqual(ffplays().length, 0, "ffplay still running after stop");
+    it(`playing the live radio starts ${name}, stop ends it`, async () => {
+      // the VLC suite leaves another station selected, so pick the live one; changeRadio starts playback itself
+      const win = vscode.window as unknown as Record<string, unknown>;
+      const original = win.showQuickPick;
+      const picks = ["Amazing short Recitations"];
+      win.showQuickPick = async () => picks.shift();
+      try {
+        await vscode.commands.executeCommand(ids.changeRadio);
+      } finally {
+        win.showQuickPick = original;
+      }
+      await sleep(15000);
+      assert.strictEqual(procs().length, 1, `live radio not playing after 15s: ${JSON.stringify(running(name))}`);
+      await vscode.commands.executeCommand(ids.stop);
+      await sleep(3000);
+      assert.strictEqual(procs().length, 0, `${name} still running after stop`);
+    });
   });
-});
+}

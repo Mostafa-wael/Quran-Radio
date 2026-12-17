@@ -78,6 +78,16 @@ export const players: {
     },
     args: (url) => ["-nodisp", "-autoexit", "-loglevel", "quiet", url],
   },
+  {
+    id: "mpg123",
+    name: "mpg123",
+    binaries: { win32: "mpg123.exe", other: "mpg123" },
+    knownPaths: {
+      darwin: ["/opt/homebrew/bin/mpg123", "/usr/local/bin/mpg123"],
+      linux: ["/usr/bin/mpg123"],
+    },
+    args: (url) => ["-q", url],
+  },
 ];
 
 export type PlayerDef = (typeof players)[number];

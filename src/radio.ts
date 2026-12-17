@@ -37,7 +37,7 @@ export async function playStream() {
   const resolved = getPlayer();
   if (!resolved) {
     vscode.window.showErrorMessage(
-      'Quran Radio: no supported media player found. Install VLC, mpv or ffplay, or set "quranradio.player" and "quranradio.playerPath".'
+      'Quran Radio: no supported media player found. Install VLC, mpv, ffplay or mpg123, or set "quranradio.player" and "quranradio.playerPath".'
     );
     return;
   }

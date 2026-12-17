@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Choose your media player: VLC, mpv or ffplay, with the new "quranradio.player" and "quranradio.playerPath" settings. By default the first installed one is used, and an existing "vlc_path" keeps working.
+- Choose your media player: VLC, mpv, ffplay or mpg123, with the new "quranradio.player" and "quranradio.playerPath" settings. By default the first installed one is used, and an existing "vlc_path" keeps working.
 
 ## [1.0.2] - 2026-12-17
 

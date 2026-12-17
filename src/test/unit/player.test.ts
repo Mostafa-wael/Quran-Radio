@@ -27,7 +27,7 @@ describe("findPlayer", () => {
     assert.strictEqual(findPlayer("vlc", "linux", () => true, ""), "/snap/bin/vlc");
     assert.strictEqual(findPlayer("vlc", "linux", only("/usr/bin/vlc"), ""), "/usr/bin/vlc");
   });
-  it("finds mpv and ffplay in their known paths per OS", () => {
+  it("finds mpv, ffplay and mpg123 in their known paths per OS", () => {
     assert.strictEqual(findPlayer("mpv", "darwin", only("/opt/homebrew/bin/mpv"), ""), "/opt/homebrew/bin/mpv");
     assert.strictEqual(findPlayer("mpv", "darwin", only("/usr/local/bin/mpv"), ""), "/usr/local/bin/mpv");
     assert.strictEqual(findPlayer("mpv", "linux", () => true, ""), "/usr/bin/mpv");
@@ -35,6 +35,10 @@ describe("findPlayer", () => {
     assert.strictEqual(findPlayer("ffplay", "darwin", only("/opt/homebrew/bin/ffplay"), ""), "/opt/homebrew/bin/ffplay");
     assert.strictEqual(findPlayer("ffplay", "darwin", only("/usr/local/bin/ffplay"), ""), "/usr/local/bin/ffplay");
     assert.strictEqual(findPlayer("ffplay", "linux", only("/usr/bin/ffplay"), ""), "/usr/bin/ffplay");
+    assert.strictEqual(findPlayer("mpg123", "linux", only("/usr/bin/mpg123"), ""), "/usr/bin/mpg123");
+    assert.strictEqual(findPlayer("mpg123", "darwin", only("/opt/homebrew/bin/mpg123"), ""), "/opt/homebrew/bin/mpg123");
+    assert.strictEqual(findPlayer("mpg123", "darwin", only("/usr/local/bin/mpg123"), ""), "/usr/local/bin/mpg123");
+    assert.strictEqual(findPlayer("mpg123", "win32", only("C:\\m\\mpg123.exe"), "C:\\m"), "C:\\m\\mpg123.exe");
   });
   it("searches PATH with ':' on Linux and macOS", () => {
     assert.strictEqual(findPlayer("mpv", "linux", only("/home/me/bin/mpv"), "/usr/sbin:/home/me/bin"), "/home/me/bin/mpv");
@@ -61,6 +65,7 @@ describe("findPlayer", () => {
     assert.deepStrictEqual(args.vlc, [url, "--intf", "dummy", "--play-and-exit"]);
     assert.deepStrictEqual(args.mpv, ["--no-video", "--no-terminal", url]);
     assert.deepStrictEqual(args.ffplay, ["-nodisp", "-autoexit", "-loglevel", "quiet", url]);
+    assert.deepStrictEqual(args.mpg123, ["-q", url]);
   });
 });
 
@@ -94,13 +99,15 @@ describe("resolvePlayer", () => {
   it("auto picks the player from playerPath's file name, VLC when unknown", () => {
     assert.deepStrictEqual(pick({ player: "auto", playerPath: "/usr/bin/mpv" }), { id: "mpv", command: "/usr/bin/mpv" });
     assert.deepStrictEqual(pick({ player: "auto", playerPath: "C:\\tools\\FFPLAY.EXE" }), { id: "ffplay", command: "C:\\tools\\FFPLAY.EXE" });
+    assert.deepStrictEqual(pick({ player: "auto", playerPath: "/usr/bin/mpg123" }), { id: "mpg123", command: "/usr/bin/mpg123" });
     assert.deepStrictEqual(pick({ player: "auto", playerPath: "/opt/custom/myplayer" }), { id: "vlc", command: "/opt/custom/myplayer" });
     assert.deepStrictEqual(pick({ player: "auto", playerPath: "/usr/bin/mpv", vlcPath: "/old/vlc" }), { id: "mpv", command: "/usr/bin/mpv" });
   });
-  it("auto picks the first installed in order vlc > mpv > ffplay", () => {
-    assert.strictEqual(pick({ player: "auto" }, installed("ffplay", "mpv", "vlc"))!.id, "vlc");
-    assert.strictEqual(pick({ player: "auto" }, installed("ffplay", "mpv"))!.id, "mpv");
-    assert.deepStrictEqual(pick({ player: "auto" }, installed("ffplay")), { id: "ffplay", command: "/found/ffplay" });
+  it("auto picks the first installed in order vlc > mpv > ffplay > mpg123", () => {
+    assert.strictEqual(pick({ player: "auto" }, installed("mpg123", "ffplay", "mpv", "vlc"))!.id, "vlc");
+    assert.strictEqual(pick({ player: "auto" }, installed("mpg123", "ffplay", "mpv"))!.id, "mpv");
+    assert.strictEqual(pick({ player: "auto" }, installed("mpg123", "ffplay"))!.id, "ffplay");
+    assert.deepStrictEqual(pick({ player: "auto" }, installed("mpg123")), { id: "mpg123", command: "/found/mpg123" });
   });
   it("auto with nothing installed is undefined", () => {
     assert.strictEqual(resolvePlayer({ player: "auto" }, installed()), undefined);
