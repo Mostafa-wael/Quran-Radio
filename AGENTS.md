@@ -15,6 +15,7 @@ Read these first, they are the source of truth:
 - Never commit to `master`. Work on a branch and open a PR. `master` is protected: PRs need green CI (`test` on ubuntu/windows/macos plus both CodeQL `Analyze` jobs).
 - Every user-visible change adds a line under `## [Unreleased]` in CHANGELOG.md.
 - Do not approve release deployments or create `v*` tags unless the maintainer asks. Tags are admin-only, and the `marketplace` environment needs the maintainer's approval.
+- Keep this file current. When your work adds something the next agent must know (a new module, command, setting, workflow, constraint, or a gotcha you had to work around), update AGENTS.md in the same PR. Put details that belong to humans too in dev-guide.md or RELEASING.md and link them from here. Remove lines that are no longer true.
 
 ## Layout
 
@@ -68,3 +69,4 @@ Add an entry to the `players` table in `src/player.ts` (binaries, known paths pe
 
 - A Linux job failing with `ETIMEDOUT` while downloading VS Code is a network flake: `gh run rerun <id> --failed`.
 - Third-party actions are pinned by commit SHA. Keep them pinned when updating.
+- PRs and master pushes that change only `*.md` files or `LICENSE` skip the work steps in the `test` jobs; the jobs still run and pass because they are required checks. Do not move this to `paths-ignore` or a job-level `if:`, that would leave the required checks pending. Release tags always run the full suite.
