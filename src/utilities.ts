@@ -1,22 +1,16 @@
 // imports
 import * as vscode from "vscode";
-import { platform as osPlatform } from 'os';
+import { defaultVlcPath } from "./player";
 // constants
 export const appName = "quranradio";
- 
+
 
 // functions
 /**
- * Searches for the vlc path according to the OS and overrides the default path with the "vlc_path" variable.
+ * Returns the "vlc_path" setting, or the default VLC path for this OS.
+ * Read on every play, so a changed setting applies immediately.
  * @returns The path of the vlc media player
  */
-export function getMediaPlayer() {
-    let vlcPath = "";
-    if (osPlatform().includes('win')) {
-        vlcPath = "C:\\Program\ Files\ (x86)\\VideoLAN\\VLC\\vlc.exe";
-    }
-    else {
-        vlcPath = "/snap/bin/vlc"; // mac/linux
-    }
-    return vscode.workspace.getConfiguration(appName).get("vlc_path") || vlcPath;
+export function getMediaPlayer(): string {
+    return vscode.workspace.getConfiguration(appName).get<string>("vlc_path") || defaultVlcPath();
 }

@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import { playStream, stopStream, } from './stream';
 import { changeRadio, } from './changeRadio';
 import { appName, } from './utilities';
+import { statusBar } from './UI';
 
 // functions
 /**
@@ -16,16 +17,17 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand("quranradio.stop", stopStream),
     vscode.commands.registerCommand("quranradio.changeRadio", changeRadio),
   ];
-  context.subscriptions.push(...subscriptions);
-  stopStream();
+  context.subscriptions.push(...subscriptions, statusBar);
+  stopStream(); // shows the play button; only ever stops VLC started by this extension
 
   // reminder
   // converts hours to milliseconds
   if (Number(vscode.workspace.getConfiguration(appName).get("reminderInterval")) > 0) {
     var reminderIntervalMs = Number(vscode.workspace.getConfiguration(appName).get("reminderInterval")) * 60 * 60 * 1000;
-    setInterval(async function () {
+    const reminder = setInterval(async function () {
       vscode.window.showInformationMessage("Have you listened to Quran today?\n\n  ﴾الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴿");
     }, reminderIntervalMs);
+    context.subscriptions.push({ dispose: () => clearInterval(reminder) });
   }
 }
 
