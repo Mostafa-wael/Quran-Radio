@@ -93,7 +93,7 @@ Security fixes follow the same cycle, but as fast as possible:
 3. Release it as a **patch** straight after merging, even if other changes are waiting.
 4. If the issue was reported privately, credit the reporter in the changelog line, if they agree.
 
-To receive reports privately, turn on **Private vulnerability reporting** under the repo's **Settings > Advanced Security**. Reporters then use **Security > Report a vulnerability**.
+Private vulnerability reporting is on, so anyone can report a security issue privately from the repo's **Security > Report a vulnerability** page. Reports arrive as private advisories that only you can see. If it's ever turned off, it lives under **Settings > Advanced Security**.
 
 Dependency updates from Dependabot need a release only if they change what ships to users. The extension has no runtime dependencies today, so dev-tool updates never need one.
 
