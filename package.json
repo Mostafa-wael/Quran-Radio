@@ -25,7 +25,10 @@
     "Other"
   ],
   "activationEvents": [
-    "*"
+    "onStartupFinished",
+    "onCommand:quranradio.play",
+    "onCommand:quranradio.stop",
+    "onCommand:quranradio.changeRadio"
   ],
   "main": "./out/extension.js",
   "contributes": {

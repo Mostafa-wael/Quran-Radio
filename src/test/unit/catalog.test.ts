@@ -1,6 +1,11 @@
 import * as assert from "assert";
-import { buildStreamUrl, noSurahRadios } from "../../streamUrl";
-import { radios, surahs, surahMap } from "../../surahsAndReciters";
+import { stations, surahs, surahNumber } from "../../catalog";
+
+const url = (name: string, n: number) => {
+  const station = stations.find((s) => s.name === name);
+  assert.ok(station, `no station ${name}`);
+  return station.url(n);
+};
 
 // Current URL for every radio at surah 2. Pins today's behaviour so refactors can't break a station silently.
 const expectedAtSurah2 = new Map<string, string>([
@@ -28,30 +33,32 @@ const expectedAtSurah2 = new Map<string, string>([
   ["Yasser Salama", "https://cdn.islamic.network/quran/audio-surah/128/ar.yassersalama/2.mp3"],
 ]);
 
-describe("buildStreamUrl", () => {
-  it("covers every radio in the picker", () => {
-    assert.deepStrictEqual([...radios].sort(), [...expectedAtSurah2.keys()].sort());
+describe("stations", () => {
+  it("lists every radio, in the same picker order as 1.0.0", () => {
+    assert.deepStrictEqual(stations.map((s) => s.name), [...expectedAtSurah2.keys()]);
   });
 
-  for (const [radio, url] of expectedAtSurah2) {
+  for (const [radio, expected] of expectedAtSurah2) {
     it(`builds the URL for ${radio}`, () => {
-      assert.strictEqual(buildStreamUrl(radio, 2), url);
+      assert.strictEqual(url(radio, 2), expected);
     });
   }
 
   it("never produces an undefined segment for the first and last surah", () => {
-    for (const radio of radios) {
+    for (const station of stations) {
       for (const n of [1, 114]) {
-        const url = buildStreamUrl(radio, n);
-        assert.ok(url.startsWith("https://"), url);
-        assert.ok(!url.includes("undefined"), url);
+        const u = station.url(n);
+        assert.ok(u.startsWith("https://"), u);
+        assert.ok(!u.includes("undefined"), u);
       }
     }
   });
 
   it("live radios ignore the surah number", () => {
-    for (const radio of noSurahRadios) {
-      assert.strictEqual(buildStreamUrl(radio, 0), buildStreamUrl(radio, 50));
+    const live = stations.filter((s) => s.live).map((s) => s.name);
+    assert.deepStrictEqual(live, ["Amazing short Recitations", "Beautiful Recitations", "Mix Recitations"]);
+    for (const station of stations.filter((s) => s.live)) {
+      assert.strictEqual(station.url(1), station.url(50));
     }
   });
 });
@@ -60,10 +67,11 @@ describe("surahs", () => {
   it("has all 114 surahs, unique, in mushaf order", () => {
     assert.strictEqual(surahs.length, 114);
     assert.strictEqual(new Set(surahs).size, 114);
-    assert.strictEqual(surahMap.get("Al-Fatihah"), 1);
-    assert.strictEqual(surahMap.get("Yunus"), 10);
-    assert.strictEqual(surahMap.get("Al-Lail"), 92);
-    assert.strictEqual(surahMap.get("An-Nas"), 114);
+    assert.strictEqual(surahNumber("Al-Fatihah"), 1);
+    assert.strictEqual(surahNumber("Yunus"), 10);
+    assert.strictEqual(surahNumber("Al-Lail"), 92);
+    assert.strictEqual(surahNumber("An-Nas"), 114);
+    assert.strictEqual(surahNumber("not a surah"), undefined);
   });
 });
 

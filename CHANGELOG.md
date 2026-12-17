@@ -25,3 +25,5 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 - Fix: the play button comes back when a surah finishes, and a changed `vlc_path` applies on the next play.
 - Fix: play no longer hangs on a stalled network (5 s connection check timeout).
 - Security: `vlc_path` can only be set in user settings, and VLC is started without a shell.
+- Faster VS Code startup: the extension loads after startup finishes instead of blocking it.
+- Changing `reminderInterval` takes effect immediately, no reload needed.
