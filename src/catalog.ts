@@ -1,26 +1,34 @@
 // Every station shown in the picker, in picker order. Add a reciter by adding one line here.
 
-export interface Station {
+/** A radio that streams continuously. */
+export interface LiveStation {
+  kind: "live";
   name: string;
-  /** Live radios stream continuously; the others play one surah, picked by the user. */
-  live: boolean;
-  /** Stream URL; surah is 1-114 (ignored by live radios). */
+  url: string;
+}
+
+/** A reciter; the user picks one surah (1-114) to play. */
+export interface RecitedStation {
+  kind: "recited";
+  name: string;
   url(surah: number): string;
   /** Same recitation on mp3quran.net, used when url() doesn't serve audio. */
   fallbackUrl?(surah: number): string;
 }
 
-const live = (name: string, url: string): Station => ({ name, live: true, url: () => url });
+export type Station = LiveStation | RecitedStation;
+
+const live = (name: string, url: string): Station => ({ kind: "live", name, url });
 // mp3quran.net servers use zero-padded file names, e.g. 002.mp3
 const mp3quranFile = (base: string, n: number) => `${base}/${n.toString().padStart(3, "0")}.mp3`;
 // most reciters are on this server, keyed by an id; some of its files are empty, so each has an mp3quran.net fallback
 const islamicNetwork = (name: string, id: string, fallbackBase?: string): Station => ({
+  kind: "recited",
   name,
-  live: false,
   url: (n) => `https://cdn.islamic.network/quran/audio-surah/128/ar.${id}/${n}.mp3`,
   fallbackUrl: fallbackBase ? (n) => mp3quranFile(fallbackBase, n) : undefined,
 });
-const mp3quran = (name: string, base: string): Station => ({ name, live: false, url: (n) => mp3quranFile(base, n) });
+const mp3quran = (name: string, base: string): Station => ({ kind: "recited", name, url: (n) => mp3quranFile(base, n) });
 
 export const stations: Station[] = [
   mp3quran("AbdulBaset AbdulSamad [Rewayat-Warsh-A-n-Nafi]", "https://server7.mp3quran.net/basit/Rewayat-Warsh-A-n-Nafi"),

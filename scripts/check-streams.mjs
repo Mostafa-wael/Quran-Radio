@@ -29,10 +29,12 @@ async function check(url) {
 }
 
 const items = stations.flatMap((s) =>
-  (s.live ? [1] : [1, 114]).map((n) => ({
-    label: s.live ? s.name : `${s.name} (surah ${n})`,
-    urls: s.fallbackUrl ? [s.url(n), s.fallbackUrl(n)] : [s.url(n)],
-  })),
+  s.kind === "live"
+    ? [{ label: s.name, urls: [s.url] }]
+    : [1, 114].map((n) => ({
+        label: `${s.name} (surah ${n})`,
+        urls: s.fallbackUrl ? [s.url(n), s.fallbackUrl(n)] : [s.url(n)],
+      })),
 );
 const results = await Promise.all(items.map(async (it) => ({ ...it, results: await Promise.all(it.urls.map(check)) })));
 

@@ -1,5 +1,6 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
+import { commands as ids } from "../../commands";
 
 type Win = Record<string, unknown>;
 const win = vscode.window as unknown as Win;
@@ -20,7 +21,7 @@ describe("extension (running in VS Code)", () => {
   let restore: () => unknown = () => undefined;
   afterEach(async () => {
     await restore();
-    await vscode.commands.executeCommand("quranradio.stop");
+    await vscode.commands.executeCommand(ids.stop);
   });
 
   it("activates and registers its commands", async () => {
@@ -28,26 +29,26 @@ describe("extension (running in VS Code)", () => {
     assert.ok(ext, "extension not found");
     await ext.activate();
     const commands = await vscode.commands.getCommands(true);
-    for (const cmd of ["quranradio.play", "quranradio.stop", "quranradio.changeRadio"]) {
+    for (const cmd of Object.values(ids)) {
       assert.ok(commands.includes(cmd), `${cmd} not registered`);
     }
   });
 
   it("stop command runs without throwing", async () => {
-    await vscode.commands.executeCommand("quranradio.stop");
+    await vscode.commands.executeCommand(ids.stop);
   });
 
   it("cancelling the radio picker does nothing", async () => {
     const s = stubWindow([undefined]);
     restore = s.restore;
-    await vscode.commands.executeCommand("quranradio.changeRadio");
+    await vscode.commands.executeCommand(ids.changeRadio);
     assert.deepStrictEqual(s.shown, []);
   });
 
   it("cancelling the surah picker does nothing", async () => {
     const s = stubWindow(["Mashary Rashid Alafasy", undefined]);
     restore = s.restore;
-    await vscode.commands.executeCommand("quranradio.changeRadio");
+    await vscode.commands.executeCommand(ids.changeRadio);
     assert.deepStrictEqual(s.shown, []);
   });
 
@@ -60,7 +61,7 @@ describe("extension (running in VS Code)", () => {
       s.restore();
       await config.update("vlc_path", previous, vscode.ConfigurationTarget.Global);
     };
-    await vscode.commands.executeCommand("quranradio.play");
+    await vscode.commands.executeCommand(ids.play);
     for (let i = 0; i < 50 && s.shown.length === 0; i++) {
       await new Promise((r) => setTimeout(r, 200));
     }

@@ -1,10 +1,10 @@
 import * as assert from "assert";
-import { stations, surahs, surahNumber } from "../../catalog";
+import { Station, stations, surahs, surahNumber } from "../../catalog";
 
 const url = (name: string, n: number) => {
   const station = stations.find((s) => s.name === name);
   assert.ok(station, `no station ${name}`);
-  return station.url(n);
+  return station.kind === "live" ? station.url : station.url(n);
 };
 
 // Current URL for every radio at surah 2. Pins today's behaviour so refactors can't break a station silently.
@@ -47,18 +47,18 @@ describe("stations", () => {
   it("never produces an undefined segment for the first and last surah", () => {
     for (const station of stations) {
       for (const n of [1, 114]) {
-        const u = station.url(n);
+        const u = station.kind === "live" ? station.url : station.url(n);
         assert.ok(u.startsWith("https://"), u);
         assert.ok(!u.includes("undefined"), u);
       }
     }
   });
 
-  it("live radios ignore the surah number", () => {
-    const live = stations.filter((s) => s.live).map((s) => s.name);
+  it("live radios have a fixed URL, no surah", () => {
+    const live = stations.filter((s) => s.kind === "live").map((s) => s.name);
     assert.deepStrictEqual(live, ["Amazing short Recitations", "Beautiful Recitations", "Mix Recitations"]);
-    for (const station of stations.filter((s) => s.live)) {
-      assert.strictEqual(station.url(1), station.url(50));
+    for (const station of stations.filter((s) => s.kind === "live")) {
+      assert.strictEqual(typeof station.url, "string");
     }
   });
 });
@@ -84,11 +84,12 @@ describe("package.json security", () => {
 });
 
 describe("mp3quran.net fallbacks", () => {
-  const onIslamicNetwork = (s: { url(n: number): string }) => s.url(1).includes("cdn.islamic.network");
+  const onIslamicNetwork = (s: Station) => s.kind === "recited" && s.url(1).includes("cdn.islamic.network");
   // mp3quran.net only has a different style for these two, so they have no fallback
   const noFallback = ["Ayman Swed", "Laayoun El Kouchi"];
   const fallback = (name: string, n: number) => {
-    const f = stations.find((s) => s.name === name)?.fallbackUrl;
+    const station = stations.find((s) => s.name === name);
+    const f = station?.kind === "recited" ? station.fallbackUrl : undefined;
     assert.ok(f, `no fallback for ${name}`);
     return f(n);
   };
@@ -103,7 +104,7 @@ describe("mp3quran.net fallbacks", () => {
 
   it("live radios, reciters already on mp3quran.net, and different-style copies have none", () => {
     for (const s of stations.filter((s) => !onIslamicNetwork(s) || noFallback.includes(s.name))) {
-      assert.strictEqual(s.fallbackUrl, undefined, s.name);
+      assert.strictEqual(s.kind === "recited" ? s.fallbackUrl : undefined, undefined, s.name);
     }
   });
 
