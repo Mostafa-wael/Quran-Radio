@@ -28,7 +28,7 @@ Add one line to `stations` in [src/catalog.ts](src/catalog.ts), then add its exp
 
 3. The `Release` workflow runs CI again, checks that the tag matches `package.json`, publishes to the VS Code Marketplace and creates a GitHub release with the `.vsix` attached.
 
-It needs the `VSCE_PAT` secret (an Azure DevOps token with the Marketplace > Manage scope) in the `marketplace` environment or as a repository secret.
+Publishing uses Marketplace Trusted Publishing (GitHub OIDC), so there is no token to store or rotate. The policy lives at [marketplace.visualstudio.com/manage](https://marketplace.visualstudio.com/manage/publishers/mostafawael) > Trusted Publishing: owner `Mostafa-wael`, repository `Quran-Radio`, workflow `release.yml`, environment `marketplace`. Renaming the workflow file or the environment breaks publishing until the policy is updated.
 
 ## Manual fallback
 

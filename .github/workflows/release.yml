@@ -22,10 +22,18 @@ jobs:
     environment: marketplace # add required reviewers in Settings > Environments to gate releases
     permissions:
       contents: write # create the GitHub release
+      id-token: write # OIDC token for Marketplace Trusted Publishing (no PAT)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # full history, to check the tag is on master
+      - name: Tag must point to a commit on master
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "::error::$GITHUB_REF_NAME ($GITHUB_SHA) is not on master. Releases ship only from master."
+            exit 1
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -39,10 +47,8 @@ jobs:
           fi
       - run: npm ci
       - run: npx vsce package --out "quranradio-${GITHUB_REF_NAME}.vsix"
-      - name: Publish to VS Code Marketplace
-        run: npx vsce publish --packagePath "quranradio-${GITHUB_REF_NAME}.vsix"
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      - name: Publish to VS Code Marketplace (Trusted Publishing)
+        run: npx vsce publish --oidc --packagePath "quranradio-${GITHUB_REF_NAME}.vsix"
       - name: GitHub release
         run: gh release create "$GITHUB_REF_NAME" "quranradio-${GITHUB_REF_NAME}.vsix" --generate-notes --verify-tag
         env:
