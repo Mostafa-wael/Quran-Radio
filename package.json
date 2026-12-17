@@ -71,6 +71,8 @@
     "test": "npm run compile && npm run test:unit && npm run test:integration",
     "package": "vsce package",
     "test:scripts": "node --test scripts/changelog.test.mjs",
+    "test:e2e": "npm run compile && vscode-test --config .vscode-test.e2e.mjs",
+    "check:streams": "node scripts/check-streams.mjs",
     "release:patch": "node scripts/changelog.mjs prepare patch",
     "release:minor": "node scripts/changelog.mjs prepare minor",
     "release:major": "node scripts/changelog.mjs prepare major"

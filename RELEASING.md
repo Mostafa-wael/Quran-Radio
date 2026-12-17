@@ -66,6 +66,14 @@ Prepared 1.0.1. Open a PR, merge it, then: git tag v1.0.1 && git push origin v1.
 
 Review the diff, commit, push, and open a PR. Merge it once CI is green.
 
+Before tagging, run the playback check on Linux with VLC installed. It plays about 20 seconds of audio:
+
+```sh
+npm run test:e2e
+```
+
+It checks that play streams the live radio, that stop leaves your own VLC running, and that a reciter and surah play. CI can't run it because it has no VLC or audio. If VLC is a snap and the check can't stop it, run it from a terminal opened from the dock or app menu: on Ubuntu, apps opened from the Files app get an AppArmor label that snap VLC won't take signals from.
+
 ### 2. Tag the merged commit
 
 ```sh
