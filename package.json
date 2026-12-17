@@ -11,7 +11,7 @@
   ],
   "publisher": "MostafaWael",
   "icon": "logo.png",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "license": "MIT",
   "engines": {
     "vscode": "^1.50.0"
@@ -69,7 +69,11 @@
     "test:unit": "mocha \"out/test/unit/**/*.test.js\"",
     "test:integration": "vscode-test",
     "test": "npm run compile && npm run test:unit && npm run test:integration",
-    "package": "vsce package"
+    "package": "vsce package",
+    "test:scripts": "node --test scripts/",
+    "release:patch": "node scripts/changelog.mjs prepare patch",
+    "release:minor": "node scripts/changelog.mjs prepare minor",
+    "release:major": "node scripts/changelog.mjs prepare major"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

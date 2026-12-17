@@ -33,6 +33,7 @@ jobs:
       - run: npm run lint
       - run: npm run compile
       - run: npm run test:unit
+      - run: npm run test:scripts
       - name: Integration tests (real VS Code)
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:integration

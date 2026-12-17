@@ -1,29 +1,45 @@
-# Change Log
+# Changelog
 
-All notable changes to the "quranradio" extension will be documented in this file.
+All notable changes to Quran Radio are listed here, newest first.
 
-Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). See [RELEASING.md](RELEASING.md) for how versions are chosen.
 
-## [v0.0.1] - 2022-9-3
+## [Unreleased]
 
-- Initial release
-  - can stream quran (tested on linux only).
-  - can change vlc_path in settings.
-  - reminds you to listen to quran.
-  - supports multiple radio stations.
-  - cannot play stream if there is no internet connection.
-## [v0.0.1] - 2022-10-7
-- Supporting more reciters.
-- Choosing preferred surah to listen to.
+### Fixed
 
-## [v1.0.1] - 2026-12-17
-- Fix: macOS was detected as Windows, so playback never started there.
-- Fix: starting VS Code or pressing stop no longer kills VLC windows you opened yourself. Only the player started by Quran Radio is stopped.
-- Fix: cancelling the radio or surah picker no longer restarts playback or fails.
-- Fix: a clear error message when VLC can't be found, instead of silent failure.
-- Fix: VLC installed with apt (`/usr/bin/vlc`) or the 64-bit Windows installer is found without setting `vlc_path`.
-- Fix: the play button comes back when a surah finishes, and a changed `vlc_path` applies on the next play.
-- Fix: play no longer hangs on a stalled network (5 s connection check timeout).
-- Security: `vlc_path` can only be set in user settings, and VLC is started without a shell.
-- Faster VS Code startup: the extension loads after startup finishes instead of blocking it.
-- Changing `reminderInterval` takes effect immediately, no reload needed.
+- Playback works on macOS. It was detected as Windows, so it never started.
+- Starting VS Code or pressing stop no longer closes VLC windows you opened yourself. Only the player started by Quran Radio stops.
+- Cancelling the radio or surah picker does nothing, instead of restarting playback or failing.
+- A clear error appears when VLC can't be found, instead of a silent failure.
+- VLC installed with apt (`/usr/bin/vlc`) or the 64-bit Windows installer is found without setting `vlc_path`.
+- The play button comes back when a surah finishes.
+- A changed `vlc_path` applies on the next play, without a reload.
+- Play no longer hangs on a stalled network. The connection check gives up after 5 seconds.
+
+### Changed
+
+- VS Code starts faster. The extension loads after startup finishes instead of during it.
+- Changing `reminderInterval` takes effect immediately, without a reload.
+
+### Security
+
+- `vlc_path` can only be set in your user settings. A workspace's `.vscode/settings.json` can no longer point it at another program.
+- VLC starts without a shell, so the path and stream URL can't be read as commands.
+
+## [1.0.0] - 2022-10-07
+
+### Added
+
+- More reciters, including recitations hosted on mp3quran.net.
+- Pick the surah you want to hear.
+
+## [0.0.1] - 2022-09-03
+
+### Added
+
+- Stream Quran recitation from the status bar or the command palette.
+- Choose between several radio stations.
+- Set a custom VLC path with `vlc_path`.
+- Optional reminder to listen to Quran, set with `reminderInterval`.
+- Playback is skipped with a message when there is no internet connection.

@@ -15,3 +15,6 @@ eslint.config.mjs
 dev-guide.md
 package-lock.json
 *.vsix
+scripts/**
+RELEASING.md
+release-notes.md
