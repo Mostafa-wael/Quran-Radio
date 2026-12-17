@@ -3,9 +3,10 @@ import { get as fetch } from "https";
 import { stations, surahs, surahNumber } from "./catalog";
 import { getVlcPath } from "./config";
 import { play, stop } from "./player";
+import { firstPlayable } from "./probe";
 import { showPlaying, showStopped } from "./statusBar";
 
-let streamUrl = "https://qurango.net/radio/tarateel"; // "Amazing short Recitations"
+let streamUrls = ["https://qurango.net/radio/tarateel"]; // "Amazing short Recitations"; reciters add an mp3quran.net fallback
 
 /** Resolves false on any error or after 5s, never rejects. */
 function hasConnection(): Promise<boolean> {
@@ -29,8 +30,9 @@ export async function playStream() {
     return;
   }
   const vlcPath = getVlcPath();
+  const url = await firstPlayable(streamUrls);
   showPlaying();
-  play(vlcPath, streamUrl, {
+  play(vlcPath, url, {
     onError: (err) => {
       showStopped();
       vscode.window.showErrorMessage(
@@ -63,7 +65,7 @@ export async function changeRadio() {
     }
     surah = n;
   }
-  streamUrl = station.url(surah);
+  streamUrls = station.fallbackUrl ? [station.url(surah), station.fallbackUrl(surah)] : [station.url(surah)];
   vscode.window.showInformationMessage("Current radio is: " + station.name);
   await stopStream();
   await playStream();

@@ -82,3 +82,30 @@ describe("package.json security", () => {
     assert.strictEqual(pkg.contributes.configuration.properties["quranradio.vlc_path"].scope, "machine");
   });
 });
+
+describe("mp3quran.net fallbacks", () => {
+  const onIslamicNetwork = (s: { url(n: number): string }) => s.url(1).includes("cdn.islamic.network");
+  const fallback = (name: string, n: number) => {
+    const f = stations.find((s) => s.name === name)?.fallbackUrl;
+    assert.ok(f, `no fallback for ${name}`);
+    return f(n);
+  };
+
+  it("every reciter on cdn.islamic.network has one, zero-padded on cdn.mp3quran.net", () => {
+    const reciters = stations.filter(onIslamicNetwork);
+    assert.strictEqual(reciters.length, 14);
+    for (const s of reciters) {
+      assert.match(fallback(s.name, 2), /^https:\/\/cdn\.mp3quran\.net\/audio\/[a-z-]+\/r\d\/002\.mp3$/, s.name);
+    }
+  });
+
+  it("live radios and reciters already on mp3quran.net have none", () => {
+    for (const s of stations.filter((s) => !onIslamicNetwork(s))) {
+      assert.strictEqual(s.fallbackUrl, undefined, s.name);
+    }
+  });
+
+  it("Bandar Balila surah 114, empty on the main CDN, falls back to mp3quran.net", () => {
+    assert.strictEqual(fallback("Bandar Balila", 114), "https://cdn.mp3quran.net/audio/bandar-baleela/r1/114.mp3");
+  });
+});

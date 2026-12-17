@@ -6,39 +6,45 @@ export interface Station {
   live: boolean;
   /** Stream URL; surah is 1-114 (ignored by live radios). */
   url(surah: number): string;
+  /** Same recitation on mp3quran.net, used when url() doesn't serve audio. */
+  fallbackUrl?(surah: number): string;
 }
 
 const live = (name: string, url: string): Station => ({ name, live: true, url: () => url });
-// most reciters are on this server, keyed by an id
-const islamicNetwork = (name: string, id: string): Station =>
-  ({ name, live: false, url: (n) => `https://cdn.islamic.network/quran/audio-surah/128/ar.${id}/${n}.mp3` });
 // mp3quran.net servers use zero-padded file names, e.g. 002.mp3
-const mp3quran = (name: string, base: string): Station =>
-  ({ name, live: false, url: (n) => `${base}/${n.toString().padStart(3, "0")}.mp3` });
+const mp3quranFile = (base: string, n: number) => `${base}/${n.toString().padStart(3, "0")}.mp3`;
+// most reciters are on this server, keyed by an id; some of its files are empty, so each has an mp3quran.net fallback
+const islamicNetwork = (name: string, id: string, fallbackBase: string): Station => ({
+  name,
+  live: false,
+  url: (n) => `https://cdn.islamic.network/quran/audio-surah/128/ar.${id}/${n}.mp3`,
+  fallbackUrl: (n) => mp3quranFile(fallbackBase, n),
+});
+const mp3quran = (name: string, base: string): Station => ({ name, live: false, url: (n) => mp3quranFile(base, n) });
 
 export const stations: Station[] = [
   mp3quran("AbdulBaset AbdulSamad [Rewayat-Warsh-A-n-Nafi]", "https://server7.mp3quran.net/basit/Rewayat-Warsh-A-n-Nafi"),
-  islamicNetwork("AbdulBaset AbdulSamad [Murattal]", "abdulbasitmurattal"),
-  islamicNetwork("AbdulBaset AbdulSamad [Mujawwad]", "abdulbasitmujawwad"),
+  islamicNetwork("AbdulBaset AbdulSamad [Murattal]", "abdulbasitmurattal", "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3"),
+  islamicNetwork("AbdulBaset AbdulSamad [Mujawwad]", "abdulbasitmujawwad", "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1"),
   live("Amazing short Recitations", "https://qurango.net/radio/tarateel"),
-  islamicNetwork("Ahmed ibn Ali al-Ajamy", "ahmedalajmi"),
-  islamicNetwork("Ayman Swed", "aymanswed"),
-  islamicNetwork("Bandar Balila", "bandarbalila"),
+  islamicNetwork("Ahmed ibn Ali al-Ajamy", "ahmedalajmi", "https://cdn.mp3quran.net/audio/ahmad-ajmi/r1"),
+  islamicNetwork("Ayman Swed", "aymanswed", "https://cdn.mp3quran.net/audio/ayman-rushdi-swaid/r1"),
+  islamicNetwork("Bandar Balila", "bandarbalila", "https://cdn.mp3quran.net/audio/bandar-baleela/r1"),
   live("Beautiful Recitations", "https://qurango.net/radio/salma"),
-  islamicNetwork("Laayoun El Kouchi", "laayounelkouchi"),
+  islamicNetwork("Laayoun El Kouchi", "laayounelkouchi", "https://cdn.mp3quran.net/audio/laayoun-kouchi/r1"),
   mp3quran("Ra'ad Al-Kurdi", "https://server6.mp3quran.net/kurdi"),
   mp3quran("Mahmoud Khalil Al-Husary", "https://server13.mp3quran.net/husr"),
   mp3quran("Mahmoud Khalil Al-Husary [Rewayat-Warsh-A-n-Nafi]", "https://server13.mp3quran.net/husr/Rewayat-Warsh-A-n-Nafi"),
   mp3quran("Mahmoud Khalil Al-Husary [Mujawwad]", "https://server13.mp3quran.net/husr/Almusshaf-Al-Mojawwad"),
-  islamicNetwork("Mahmud Ali Al Banna", "mahmoudalialbanna"),
-  islamicNetwork("Mashary Rashid Alafasy", "alafasy"),
-  islamicNetwork("Mohamed Al-Tablawi", "mohamedtablawi"),
-  islamicNetwork("Muhammad Siddeeq al-Minshawi [Mujawwad]", "muhammadsiddiqalminshawimujawwad"),
-  islamicNetwork("Mostafa Ismaeel", "mustafaismail"),
+  islamicNetwork("Mahmud Ali Al Banna", "mahmoudalialbanna", "https://cdn.mp3quran.net/audio/mahmoud-banna/r1"),
+  islamicNetwork("Mashary Rashid Alafasy", "alafasy", "https://cdn.mp3quran.net/audio/mishary-alafasy/r1"),
+  islamicNetwork("Mohamed Al-Tablawi", "mohamedtablawi", "https://cdn.mp3quran.net/audio/muhammad-tablawi/r1"),
+  islamicNetwork("Muhammad Siddeeq al-Minshawi [Mujawwad]", "muhammadsiddiqalminshawimujawwad", "https://cdn.mp3quran.net/audio/muhammad-minshawi/r2"),
+  islamicNetwork("Mostafa Ismaeel", "mustafaismail", "https://cdn.mp3quran.net/audio/mustafa-ismail/r1"),
   live("Mix Recitations", "https://Qurango.net/radio/mix"),
-  islamicNetwork("Nasser Alqatami", "nasseralqatami"),
-  islamicNetwork("Yasser Al_Dosari", "yasseraldossari"),
-  islamicNetwork("Yasser Salama", "yassersalama"),
+  islamicNetwork("Nasser Alqatami", "nasseralqatami", "https://cdn.mp3quran.net/audio/nasser-qatami/r1"),
+  islamicNetwork("Yasser Al_Dosari", "yasseraldossari", "https://cdn.mp3quran.net/audio/yasser-dosari/r1"),
+  islamicNetwork("Yasser Salama", "yassersalama", "https://cdn.mp3quran.net/audio/yasser-salama/r1"),
 ];
 
 /** Surah names in mushaf order: surahs[0] is surah 1. */

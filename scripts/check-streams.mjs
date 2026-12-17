@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Checks that every station in the catalog still serves audio. Run after `npm run compile`.
-// Used weekly by .github/workflows/stream-check.yml.
+// Checks that every station still serves audio, from its main source or its mp3quran.net fallback.
+// Run after `npm run compile`. Used weekly by .github/workflows/stream-check.yml.
 import { createRequire } from "node:module";
 
 const { stations } = createRequire(import.meta.url)("../out/catalog.js");
@@ -28,14 +28,30 @@ async function check(url) {
   return reason;
 }
 
-const urls = stations.flatMap((s) => (s.live ? [[s.name, s.url(1)]] : [[s.name, s.url(1)], [s.name, s.url(114)]]));
-const results = await Promise.all(urls.map(async ([name, url]) => ({ name, url, result: await check(url) })));
+const items = stations.flatMap((s) =>
+  (s.live ? [1] : [1, 114]).map((n) => ({
+    label: s.live ? s.name : `${s.name} (surah ${n})`,
+    urls: s.fallbackUrl ? [s.url(n), s.fallbackUrl(n)] : [s.url(n)],
+  })),
+);
+const results = await Promise.all(items.map(async (it) => ({ ...it, results: await Promise.all(it.urls.map(check)) })));
+
+let dead = 0;
 for (const r of results) {
-  console.log(r.result === "ok" ? `ok    ${r.name}  ${r.url}` : `DEAD  ${r.name}  ${r.url}  (${r.result})`);
+  if (r.results[0] === "ok") {
+    console.log(`ok        ${r.label}`);
+  } else if (r.results.includes("ok")) {
+    console.log(`fallback  ${r.label}  main source down: ${r.urls[0]} (${r.results[0]})`);
+    if (process.env.GITHUB_ACTIONS) {
+      console.log(`::warning::${r.label}: main source down (${r.results[0]}), mp3quran.net fallback works`);
+    }
+  } else {
+    dead++;
+    console.log(`DEAD      ${r.label}  ${r.urls.map((u, i) => `${u} (${r.results[i]})`).join("  ")}`);
+  }
 }
-const dead = results.filter((r) => r.result !== "ok");
-if (dead.length) {
-  console.error(`\n${dead.length} of ${results.length} stream URLs failed.`);
+if (dead) {
+  console.error(`\n${dead} of ${results.length} station checks have no working source.`);
   process.exit(1);
 }
-console.log(`\nAll ${results.length} stream URLs serve audio.`);
+console.log(`\nAll ${results.length} station checks have a working source.`);
