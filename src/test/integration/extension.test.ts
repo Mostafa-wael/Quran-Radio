@@ -66,4 +66,25 @@ describe("extension (running in VS Code)", () => {
     // offline runners get the "no internet" message instead; both are handled, neither crashes
     assert.ok(s.shown.some((m) => /VLC|internet/.test(m)), `unexpected messages: ${JSON.stringify(s.shown)}`);
   });
+
+  it("reminder follows the reminderInterval setting without a restart", async () => {
+    const config = vscode.workspace.getConfiguration("quranradio");
+    const previous = config.inspect("reminderInterval")?.globalValue;
+    const s = stubWindow([]);
+    restore = () => {
+      s.restore();
+      void config.update("reminderInterval", previous, vscode.ConfigurationTarget.Global);
+    };
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    await config.update("reminderInterval", 0.0002, vscode.ConfigurationTarget.Global); // ~0.7s
+    for (let i = 0; i < 25 && s.shown.length === 0; i++) {
+      await sleep(200);
+    }
+    assert.ok(s.shown.some((m) => m.includes("Have you listened to Quran today?")), "reminder never shown");
+
+    await config.update("reminderInterval", 0, vscode.ConfigurationTarget.Global);
+    s.shown.length = 0;
+    await sleep(1500);
+    assert.deepStrictEqual(s.shown, [], "reminder kept firing after being turned off");
+  });
 });

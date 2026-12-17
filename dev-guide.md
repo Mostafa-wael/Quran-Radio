@@ -12,6 +12,10 @@ npm run test:integration    # downloads VS Code and runs the extension in it
 
 CI runs all of the above on Linux, Windows and macOS for every PR.
 
+## Adding a reciter or radio
+
+Add one line to `stations` in [src/catalog.ts](src/catalog.ts), then add its expected URL to the table in [src/test/unit/catalog.test.ts](src/test/unit/catalog.test.ts).
+
 ## Release
 
 1. In a PR, bump `version` in `package.json` and add a `CHANGELOG.md` entry. Merge it once CI is green.
