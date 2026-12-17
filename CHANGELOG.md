@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- A random verse of the Quran appears every hour, offline. It is on by default: set "quranradio.verseInterval" to 0 or press "Turn off" on the notification to stop it. Set "quranradio.verseTranslation" to "en.sahih" to add the English translation, or run "Quran Radio: Show a random verse" to see one now.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added

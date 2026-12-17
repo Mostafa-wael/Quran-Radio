@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { get as fetch } from "https";
-import { stations, surahs, surahNumber } from "./catalog";
+import { RecitedStation, stations, surahs, surahNumber } from "./catalog";
 import { getPlayer } from "./config";
 import { play, stop } from "./player";
 import { firstPlayable } from "./probe";
@@ -12,6 +12,12 @@ export function setLog(fn: (msg: string) => void) {
 
 // What play() plays. Live radios stream without a check; recorded surahs are checked first.
 let source = { name: "Amazing short Recitations", live: true, urls: ["https://qurango.net/radio/tarateel"] };
+
+const surahSource = (station: RecitedStation, n: number) => ({
+  name: `${station.name} (surah ${n})`,
+  live: false,
+  urls: station.fallbackUrl ? [station.url(n), station.fallbackUrl(n)] : [station.url(n)],
+});
 
 /** Resolves false on any error or after 5s, never rejects. */
 function hasConnection(): Promise<boolean> {
@@ -80,13 +86,22 @@ export async function changeRadio() {
     if (!n) {
       return;
     }
-    source = {
-      name: `${station.name} (surah ${n})`,
-      live: false,
-      urls: station.fallbackUrl ? [station.url(n), station.fallbackUrl(n)] : [station.url(n)],
-    };
+    source = surahSource(station, n);
   }
   vscode.window.showInformationMessage("Current radio is: " + station.name);
+  await stopStream();
+  await playStream();
+}
+
+const defaultReciter = "Mashary Rashid Alafasy";
+
+/** Plays one surah (1-114) with the default reciter, for the random verse notification. */
+export async function playSurah(n: number) {
+  const station = stations.find((s) => s.name === defaultReciter);
+  if (!station || station.kind !== "recited") {
+    return;
+  }
+  source = surahSource(station, n);
   await stopStream();
   await playStream();
 }

@@ -36,3 +36,14 @@ https://user-images.githubusercontent.com/56788883/188315090-716ea2e0-0e95-4324-
   - play: play the radio.
   - stop: stop the radio.
   - changeRadio: change the radio station from a dropdown menu.
+
+#### Random verse
+- A random verse of the Quran appears as a notification every hour, and it works offline. The first one shows an hour after VS Code starts.
+- The buttons on the notification are **Another verse**, **Listen to this surah** (plays that surah with Mashary Rashid Alafasy) and **Turn off**.
+- To change how often it appears, set `quranradio.verseInterval` (in minutes). Set it to `0` to turn it off.
+- To show an English translation under the verse, set `quranradio.verseTranslation` to `en.sahih`. The default is `none` (Arabic only).
+- The command **Quran Radio: Show a random verse** shows one right away.
+
+## Credits
+- The Arabic text of the Quran is from [Tanzil](https://tanzil.net), used verbatim under [Tanzil's terms](https://tanzil.net/docs/text_license).
+- The English translation is Saheeh International, from [Tanzil](https://tanzil.net/trans/en.sahih), used for non-commercial purposes.
