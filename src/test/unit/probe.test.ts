@@ -52,18 +52,19 @@ describe("firstPlayable", () => {
     return { asked, check: async (url: string) => { asked.push(url); return working.includes(url); } };
   };
 
-  it("returns a single URL without checking it (live radios)", async () => {
-    const c = checker([]);
-    assert.strictEqual(await firstPlayable(["live"], c.check), "live");
-    assert.deepStrictEqual(c.asked, []);
-  });
   it("keeps the main URL when it serves audio", async () => {
     const c = checker(["main"]);
     assert.strictEqual(await firstPlayable(["main", "fallback"], c.check), "main");
     assert.deepStrictEqual(c.asked, ["main"]);
   });
   it("switches to the fallback when the main URL doesn't serve audio", async () => {
-    const c = checker([]);
+    const c = checker(["fallback"]);
     assert.strictEqual(await firstPlayable(["main", "fallback"], c.check), "fallback");
+  });
+  it("returns undefined when no source serves audio, so the user gets an error", async () => {
+    const c = checker([]);
+    assert.strictEqual(await firstPlayable(["main", "fallback"], c.check), undefined);
+    assert.deepStrictEqual(c.asked, ["main", "fallback"]);
+    assert.strictEqual(await firstPlayable(["only"], checker([]).check), undefined);
   });
 });

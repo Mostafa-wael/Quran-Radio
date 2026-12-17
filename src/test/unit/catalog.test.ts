@@ -85,22 +85,24 @@ describe("package.json security", () => {
 
 describe("mp3quran.net fallbacks", () => {
   const onIslamicNetwork = (s: { url(n: number): string }) => s.url(1).includes("cdn.islamic.network");
+  // mp3quran.net only has a different style for these two, so they have no fallback
+  const noFallback = ["Ayman Swed", "Laayoun El Kouchi"];
   const fallback = (name: string, n: number) => {
     const f = stations.find((s) => s.name === name)?.fallbackUrl;
     assert.ok(f, `no fallback for ${name}`);
     return f(n);
   };
 
-  it("every reciter on cdn.islamic.network has one, zero-padded on cdn.mp3quran.net", () => {
-    const reciters = stations.filter(onIslamicNetwork);
-    assert.strictEqual(reciters.length, 14);
+  it("every reciter on cdn.islamic.network with a same-style copy has one, zero-padded on cdn.mp3quran.net", () => {
+    const reciters = stations.filter((s) => onIslamicNetwork(s) && !noFallback.includes(s.name));
+    assert.strictEqual(reciters.length, 12);
     for (const s of reciters) {
       assert.match(fallback(s.name, 2), /^https:\/\/cdn\.mp3quran\.net\/audio\/[a-z-]+\/r\d\/002\.mp3$/, s.name);
     }
   });
 
-  it("live radios and reciters already on mp3quran.net have none", () => {
-    for (const s of stations.filter((s) => !onIslamicNetwork(s))) {
+  it("live radios, reciters already on mp3quran.net, and different-style copies have none", () => {
+    for (const s of stations.filter((s) => !onIslamicNetwork(s) || noFallback.includes(s.name))) {
       assert.strictEqual(s.fallbackUrl, undefined, s.name);
     }
   });

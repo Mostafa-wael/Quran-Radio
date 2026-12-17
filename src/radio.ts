@@ -6,7 +6,8 @@ import { play, stop } from "./player";
 import { firstPlayable } from "./probe";
 import { showPlaying, showStopped } from "./statusBar";
 
-let streamUrls = ["https://qurango.net/radio/tarateel"]; // "Amazing short Recitations"; reciters add an mp3quran.net fallback
+// What play() plays. Live radios stream without a check; recorded surahs are checked first.
+let source = { name: "Amazing short Recitations", live: true, urls: ["https://qurango.net/radio/tarateel"] };
 
 /** Resolves false on any error or after 5s, never rejects. */
 function hasConnection(): Promise<boolean> {
@@ -30,7 +31,11 @@ export async function playStream() {
     return;
   }
   const vlcPath = getVlcPath();
-  const url = await firstPlayable(streamUrls);
+  const url = source.live ? source.urls[0] : await firstPlayable(source.urls);
+  if (!url) {
+    vscode.window.showErrorMessage(`Quran Radio: "${source.name}" isn't available right now. Pick another surah or reciter.`);
+    return;
+  }
   showPlaying();
   play(vlcPath, url, {
     onError: (err) => {
@@ -65,7 +70,11 @@ export async function changeRadio() {
     }
     surah = n;
   }
-  streamUrls = station.fallbackUrl ? [station.url(surah), station.fallbackUrl(surah)] : [station.url(surah)];
+  source = {
+    name: station.live ? station.name : `${station.name} (surah ${surah})`,
+    live: station.live,
+    urls: station.fallbackUrl ? [station.url(surah), station.fallbackUrl(surah)] : [station.url(surah)],
+  };
   vscode.window.showInformationMessage("Current radio is: " + station.name);
   await stopStream();
   await playStream();

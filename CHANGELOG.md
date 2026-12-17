@@ -8,7 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
-- Surahs missing on the main audio server now play from mp3quran.net instead of staying silent. This affected 24 of Bandar Balila's surahs.
+- Surahs missing on the main audio server now play from mp3quran.net when it has the same recitation. This affected 24 of Bandar Balila's surahs.
+- When a recitation can't be played from any source, a clear error appears instead of silence.
 
 ## [1.0.1] - 2026-12-17
 

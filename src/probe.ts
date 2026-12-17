@@ -22,15 +22,12 @@ export function servesAudio(url: string, timeoutMs = 5000): Promise<boolean> {
   });
 }
 
-/**
- * The first URL that serves audio. The last URL is returned without a check, so a single URL
- * (live radios) costs no request, and if every source is down VLC reports the error.
- */
-export async function firstPlayable(urls: string[], check: (url: string) => Promise<boolean> = servesAudio): Promise<string> {
-  for (const url of urls.slice(0, -1)) {
+/** The first URL that serves audio, or undefined if none does. */
+export async function firstPlayable(urls: string[], check: (url: string) => Promise<boolean> = servesAudio): Promise<string | undefined> {
+  for (const url of urls) {
     if (await check(url)) {
       return url;
     }
   }
-  return urls[urls.length - 1];
+  return undefined;
 }
