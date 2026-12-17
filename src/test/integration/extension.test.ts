@@ -1,7 +1,27 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
 
+type Win = Record<string, unknown>;
+const win = vscode.window as unknown as Win;
+
+/** Replaces vscode.window methods for one test; returns the messages they were called with. */
+function stubWindow(picks: (string | undefined)[]) {
+  const originals = new Map<string, unknown>();
+  const shown: string[] = [];
+  const replace = (name: string, fn: unknown) => { originals.set(name, win[name]); win[name] = fn; };
+  replace("showQuickPick", async () => picks.shift());
+  replace("showInformationMessage", async (msg: string) => { shown.push(msg); });
+  replace("showErrorMessage", async (msg: string) => { shown.push(msg); });
+  return { shown, restore: () => originals.forEach((fn, name) => { win[name] = fn; }) };
+}
+
 describe("extension (running in VS Code)", () => {
+  let restore = () => undefined as void;
+  afterEach(async () => {
+    restore();
+    await vscode.commands.executeCommand("quranradio.stop");
+  });
+
   it("activates and registers its commands", async () => {
     const ext = vscode.extensions.getExtension("MostafaWael.quranradio");
     assert.ok(ext, "extension not found");
@@ -14,5 +34,36 @@ describe("extension (running in VS Code)", () => {
 
   it("stop command runs without throwing", async () => {
     await vscode.commands.executeCommand("quranradio.stop");
+  });
+
+  it("cancelling the radio picker does nothing", async () => {
+    const s = stubWindow([undefined]);
+    restore = s.restore;
+    await vscode.commands.executeCommand("quranradio.changeRadio");
+    assert.deepStrictEqual(s.shown, []);
+  });
+
+  it("cancelling the surah picker does nothing", async () => {
+    const s = stubWindow(["Mashary Rashid Alafasy", undefined]);
+    restore = s.restore;
+    await vscode.commands.executeCommand("quranradio.changeRadio");
+    assert.deepStrictEqual(s.shown, []);
+  });
+
+  it("play with VLC missing shows an error instead of crashing", async () => {
+    const config = vscode.workspace.getConfiguration("quranradio");
+    const previous = config.inspect("vlc_path")?.globalValue;
+    await config.update("vlc_path", "/no/such/vlc", vscode.ConfigurationTarget.Global);
+    const s = stubWindow([]);
+    restore = () => {
+      s.restore();
+      void config.update("vlc_path", previous, vscode.ConfigurationTarget.Global);
+    };
+    await vscode.commands.executeCommand("quranradio.play");
+    for (let i = 0; i < 50 && s.shown.length === 0; i++) {
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    // offline runners get the "no internet" message instead; both are handled, neither crashes
+    assert.ok(s.shown.some((m) => /VLC|internet/.test(m)), `unexpected messages: ${JSON.stringify(s.shown)}`);
   });
 });

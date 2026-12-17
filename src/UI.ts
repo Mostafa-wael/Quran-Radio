@@ -2,7 +2,7 @@
 import * as vscode from "vscode";
 
 // variables
-let statusBar = vscode.window.createStatusBarItem(
+export const statusBar = vscode.window.createStatusBarItem(
   vscode.StatusBarAlignment.Left,
   Number.MIN_SAFE_INTEGER
 );

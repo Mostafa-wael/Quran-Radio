@@ -1,14 +1,8 @@
 // imports
 import * as vscode from "vscode";
-import { getMediaPlayer } from "./utilities";
-import { playStream, stopStream } from "./stream";
+import { playStream, setStreamUrl, stopStream } from "./stream";
 import { getCurrentRadio } from "./changeSurah";
 import { radios } from "./surahsAndReciters";
-// constants
-
-let currentRadio = "https://qurango.net/radio/tarateel";
-// variables
-export let startCommand = `"${getMediaPlayer()}" ${currentRadio} --intf dummy`;
 
 // functions
 /**
@@ -18,11 +12,15 @@ export async function changeRadio() {
   const radio = await vscode.window.showQuickPick(radios, {
     placeHolder: "Select a radio",
   });
-  if (radio) {
-    currentRadio = (await getCurrentRadio(radio)) || currentRadio;
+  if (!radio) {
+    return; // picker cancelled
   }
+  const url = await getCurrentRadio(radio);
+  if (!url) {
+    return; // surah picker cancelled
+  }
+  setStreamUrl(url);
   vscode.window.showInformationMessage("Current radio is: " + radio);
-  startCommand = `"${getMediaPlayer()}" ${currentRadio} --intf dummy`;
   // play the radio when chosen
   stopStream();
   playStream();
