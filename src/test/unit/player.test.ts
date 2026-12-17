@@ -2,7 +2,7 @@ import * as assert from "assert";
 import { spawn, ChildProcess } from "child_process";
 import { once } from "events";
 import * as path from "path";
-import { defaultVlcPath, play, stop, isPlaying } from "../../player";
+import { defaultVlcPath, play, stop, isPlaying, getState, onStateChange, PlayState } from "../../player";
 
 const sleeper = path.join(__dirname, "fixtures", "sleeper.js");
 const finishes = path.join(__dirname, "fixtures", "finishes.js");
@@ -66,5 +66,57 @@ describe("player", () => {
     await once(first, "exit");
     assert.ok(isPlaying());
     assert.ok(!firstExited);
+  });
+});
+
+describe("player state", () => {
+  let seen: PlayState[];
+  let unsubscribe: () => void;
+  beforeEach(() => {
+    stop();
+    seen = [];
+    unsubscribe = onStateChange((s) => seen.push(s));
+  });
+  afterEach(() => { unsubscribe(); stop(); });
+
+  it("is playing after play and stopped after stop, notifying each change", () => {
+    assert.strictEqual(getState(), "stopped");
+    play(node, sleeper, noop);
+    assert.strictEqual(getState(), "playing");
+    stop();
+    assert.strictEqual(getState(), "stopped");
+    assert.deepStrictEqual(seen, ["playing", "stopped"]);
+  });
+
+  it("goes stopped when the process exits by itself", async () => {
+    await new Promise<void>((resolve) => play(node, finishes, { onError: () => undefined, onExit: resolve }));
+    assert.strictEqual(getState(), "stopped");
+    assert.deepStrictEqual(seen, ["playing", "stopped"]);
+  });
+
+  it("goes stopped on a spawn error", async () => {
+    await new Promise<Error>((resolve) => play(path.join(__dirname, "no-such-vlc"), "x", { onError: resolve }));
+    assert.strictEqual(getState(), "stopped");
+    assert.deepStrictEqual(seen, ["playing", "stopped"]);
+  });
+
+  it("ignores exit events from a replaced process", async () => {
+    const first = play(node, sleeper, noop);
+    play(node, sleeper, noop);
+    await once(first, "exit");
+    assert.strictEqual(getState(), "playing");
+    assert.deepStrictEqual(seen, ["playing", "stopped", "playing"]); // replacing stops, then plays
+  });
+
+  it("stops notifying after unsubscribe", () => {
+    unsubscribe();
+    play(node, sleeper, noop);
+    assert.deepStrictEqual(seen, []);
+  });
+
+  it("logs the VLC exit", async () => {
+    const lines: string[] = [];
+    await new Promise<void>((resolve) => play(node, finishes, { onError: () => undefined, onExit: resolve, log: (m) => lines.push(m) }));
+    assert.deepStrictEqual(lines, ["VLC exit (code 0, signal null)"]);
   });
 });

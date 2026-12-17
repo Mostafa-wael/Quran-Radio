@@ -3,6 +3,7 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
 import { spawn, execSync, ChildProcess } from "child_process";
+import { commands as ids } from "../../commands";
 import { defaultVlcPath } from "../../player";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -36,13 +37,13 @@ describe("playback with real VLC (manual pre-release check)", function () {
   });
 
   it("play starts the default live radio and keeps streaming", async () => {
-    await vscode.commands.executeCommand("quranradio.play");
+    await vscode.commands.executeCommand(ids.play);
     await sleep(15000);
     assert.strictEqual(playing("qurango.net/radio/tarateel").length, 1, `live radio not playing after 15s: ${JSON.stringify(vlcs())}`);
   });
 
   it("stop ends our player but leaves the user's VLC running", async () => {
-    await vscode.commands.executeCommand("quranradio.stop");
+    await vscode.commands.executeCommand(ids.stop);
     await sleep(3000);
     assert.strictEqual(playing("qurango.net/radio/tarateel").length, 0, "player still running after stop");
     assert.strictEqual(bystander?.exitCode, null, "user's VLC was killed");
@@ -54,13 +55,13 @@ describe("playback with real VLC (manual pre-release check)", function () {
     const picks = ["Mashary Rashid Alafasy", "Al-Fatihah"];
     win.showQuickPick = async () => picks.shift();
     try {
-      await vscode.commands.executeCommand("quranradio.changeRadio");
+      await vscode.commands.executeCommand(ids.changeRadio);
     } finally {
       win.showQuickPick = original;
     }
     await sleep(8000);
     assert.strictEqual(playing("ar.alafasy/1.mp3").length, 1, "surah not playing");
-    await vscode.commands.executeCommand("quranradio.stop");
+    await vscode.commands.executeCommand(ids.stop);
     await sleep(3000);
     assert.strictEqual(playing("ar.alafasy").length, 0, "surah player still running after stop");
     assert.strictEqual(bystander?.exitCode, null, "user's VLC was killed");

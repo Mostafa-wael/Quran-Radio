@@ -4,7 +4,11 @@ import { stations, surahs, surahNumber } from "./catalog";
 import { getVlcPath } from "./config";
 import { play, stop } from "./player";
 import { firstPlayable } from "./probe";
-import { showPlaying, showStopped } from "./statusBar";
+
+let log: (msg: string) => void = () => undefined;
+export function setLog(fn: (msg: string) => void) {
+  log = fn;
+}
 
 // What play() plays. Live radios stream without a check; recorded surahs are checked first.
 let source = { name: "Amazing short Recitations", live: true, urls: ["https://qurango.net/radio/tarateel"] };
@@ -32,25 +36,25 @@ export async function playStream() {
   }
   const vlcPath = getVlcPath();
   const url = source.live ? source.urls[0] : await firstPlayable(source.urls);
+  log(url ? `source: ${url}` : `no playable source for "${source.name}"`);
   if (!url) {
     vscode.window.showErrorMessage(`Quran Radio: "${source.name}" isn't available right now. Pick another surah or reciter.`);
     return;
   }
-  showPlaying();
+  log(`play ${url} with VLC at "${vlcPath}"`);
   play(vlcPath, url, {
+    log,
     onError: (err) => {
-      showStopped();
       vscode.window.showErrorMessage(
         `Quran Radio: could not start VLC at "${vlcPath}" (${err.message}). Install VLC or set "quranradio.vlc_path" in your user settings.`
       );
     },
-    onExit: showStopped, // e.g. a surah finished playing
   });
 }
 
 /** Command: quranradio.stop. Only stops the VLC this extension started. */
 export async function stopStream() {
-  showStopped();
+  log("stop");
   stop();
 }
 
@@ -61,20 +65,20 @@ export async function changeRadio() {
   if (!station) {
     return;
   }
-  let surah = 0;
-  if (!station.live) {
+  if (station.kind === "live") {
+    source = { name: station.name, live: true, urls: [station.url] };
+  } else {
     const picked = await vscode.window.showQuickPick(surahs, { placeHolder: "Select a surah" });
     const n = picked && surahNumber(picked);
     if (!n) {
       return;
     }
-    surah = n;
+    source = {
+      name: `${station.name} (surah ${n})`,
+      live: false,
+      urls: station.fallbackUrl ? [station.url(n), station.fallbackUrl(n)] : [station.url(n)],
+    };
   }
-  source = {
-    name: station.live ? station.name : `${station.name} (surah ${surah})`,
-    live: station.live,
-    urls: station.fallbackUrl ? [station.url(surah), station.fallbackUrl(surah)] : [station.url(surah)],
-  };
   vscode.window.showInformationMessage("Current radio is: " + station.name);
   await stopStream();
   await playStream();
