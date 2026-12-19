@@ -116,9 +116,9 @@ describe("khatma helpers", () => {
     }
   });
 
-  it("stepAyah clamps back and wraps forward", () => {
+  it("stepAyah wraps at both ends", () => {
     assert.deepStrictEqual(stepAyah(6236, 1), { n: 1, wrapped: true });
-    assert.deepStrictEqual(stepAyah(1, -1), { n: 1, wrapped: false });
+    assert.deepStrictEqual(stepAyah(1, -1), { n: 6236, wrapped: true });
     assert.deepStrictEqual(stepAyah(10, 1), { n: 11, wrapped: false });
   });
 
@@ -149,9 +149,8 @@ describe("khatma helpers", () => {
     assert.strictEqual(formatKhatma(totalAyat, all, "arabic"), formatVerse(totalAyat, `t${totalAyat - 1}`, "arabic"));
   });
 
-  it("khatmaButtons hides previous on the first ayah and keeps the order", () => {
-    assert.deepStrictEqual(khatmaButtons(1), [icons.read, icons.listen, icons.later, icons.restart]);
-    assert.deepStrictEqual(khatmaButtons(2), [icons.read, icons.previous, icons.listen, icons.later, icons.restart]);
+  it("khatmaButtons always shows previous, in order", () => {
+    assert.deepStrictEqual(khatmaButtons(), [icons.read, icons.previous, icons.listen, icons.later, icons.restart]);
   });
 });
 

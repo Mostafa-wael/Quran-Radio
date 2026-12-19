@@ -67,7 +67,7 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
       log("khatma: verse data unavailable");
       return;
     }
-    present(formatKhatma(n, data.verses, data.language), khatmaButtons(n), async (choice) => {
+    present(formatKhatma(n, data.verses, data.language), khatmaButtons(), async (choice) => {
       if (choice === icons.read) {
         const next = stepAyah(n, 1);
         await savePosition(next.n);

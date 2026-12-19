@@ -58,12 +58,12 @@ export function khatmaPosition(raw: unknown): number {
   return typeof raw === "number" && Number.isInteger(raw) && raw >= 1 && raw <= totalAyat ? raw : 1;
 }
 
-/** Next or previous ayah: clamps at 1 going back, wraps to 1 after 6236 going forward. */
+/** Next or previous ayah, wrapping at both ends: 6236 to 1 going forward, 1 to 6236 going back. `wrapped` is true when it wrapped. */
 export function stepAyah(n: number, delta: 1 | -1): { n: number; wrapped: boolean } {
   if (delta === 1) {
     return n >= totalAyat ? { n: 1, wrapped: true } : { n: n + 1, wrapped: false };
   }
-  return { n: Math.max(1, n - 1), wrapped: false };
+  return n <= 1 ? { n: totalAyat, wrapped: true } : { n: n - 1, wrapped: false };
 }
 
 /** True for ayah 1 of every surah except Al-Fatihah (where it is the ayah) and At-Tawbah (which has none). */
@@ -83,7 +83,7 @@ export function formatKhatma(n: number, verses: string[], language: "arabic" | "
 
 export const icons = { read: "✓", previous: "◀", listen: "🔊", later: "⏳", restart: "↺", another: "↻", off: "🔕" };
 
-/** Buttons of the khatma notification for ayah n: no "previous" on the first ayah. */
-export function khatmaButtons(n: number): string[] {
-  return [icons.read, ...(n > 1 ? [icons.previous] : []), icons.listen, icons.later, icons.restart];
+/** Buttons of the khatma notification, always in this order (previous is shown on every ayah, and wraps like ✓). */
+export function khatmaButtons(): string[] {
+  return [icons.read, icons.previous, icons.listen, icons.later, icons.restart];
 }

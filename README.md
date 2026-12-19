@@ -66,7 +66,7 @@ VS Code does not show tooltips on notification buttons, so the buttons are singl
 | 🔊 | both | Plays this verse, recited by Mashary Rashid Alafasy. If audio is already playing, it is paused and resumes afterwards. If it cannot be paused (Windows, or a confined snap VLC), you are asked first, because it would be stopped for good. |
 | 🔕 | random | Turns the verses off. You can turn them back on in the settings. |
 | ✓ | khatma | Marks this ayah as read and shows the next one. |
-| ◀ | khatma | Goes back to the previous ayah. It is not shown on the first ayah. |
+| ◀ | khatma | Goes back to the previous ayah. On the first ayah it jumps to the last ayah of the Quran. |
 | ⏳ | khatma | Remind me later. The same ayah comes back at the next interval. |
 | ↺ | khatma | Restarts from Al-Fatiha, after you confirm. |
 
