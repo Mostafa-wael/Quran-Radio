@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- "Change radio or reciter" first asks "Live radio" or "Recitations by reciter", then shows only that list (live radios, or reciters followed by surahs).
 - The 🔕 button is removed from the random verse notification. To turn verses off, set "quranradio.verseInterval" to 0.
 - In khatma mode the check button now means "done reading": it marks the ayah as read and closes the notification, and the next ayah comes at the next interval. The new next button shows the following ayah right away.
 - The command "Quran Radio: Show a random verse" is now "Quran Radio: Show a verse", because it follows the verse mode.

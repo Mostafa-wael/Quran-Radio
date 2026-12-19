@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { Station, stations, surahs, surahNumber } from "../../catalog";
+import { Station, categories, liveStations, reciters, stations, surahs, surahNumber } from "../../catalog";
 
 const url = (name: string, n: number) => {
   const station = stations.find((s) => s.name === name);
@@ -134,5 +134,19 @@ describe("ayah audio", () => {
     const station = stations.find((s) => s.name === "Mashary Rashid Alafasy");
     assert.ok(station && station.kind === "recited" && station.ayahUrl);
     assert.strictEqual(station.ayahUrl(262), "https://cdn.islamic.network/quran/audio/128/ar.alafasy/262.mp3");
+  });
+});
+
+describe("picker categories", () => {
+  it("live radios and reciters are non-empty, correctly filtered and together are all stations", () => {
+    assert.ok(liveStations().length > 0 && reciters().length > 0);
+    assert.ok(liveStations().every((s) => s.kind === "live"));
+    assert.ok(reciters().every((s) => s.kind === "recited"));
+    assert.deepStrictEqual([...liveStations(), ...reciters()].map((s) => s.name).sort(), stations.map((s) => s.name).sort());
+  });
+
+  it("category labels are fixed", () => {
+    assert.deepStrictEqual(categories.live, { label: "$(broadcast) Live radio", description: "Streams that play all day" });
+    assert.deepStrictEqual(categories.recited, { label: "$(book) Recitations by reciter", description: "Pick a reciter, then a surah" });
   });
 });

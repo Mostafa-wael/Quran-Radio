@@ -3,6 +3,7 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
 import { spawn, execSync, ChildProcess } from "child_process";
+import { categories } from "../../catalog";
 import { commands as ids } from "../../commands";
 import { findPlayer } from "../../player";
 
@@ -53,7 +54,7 @@ describe("playback with real VLC (manual pre-release check)", function () {
   it("change radio to a reciter and surah plays that surah", async () => {
     const win = vscode.window as unknown as Record<string, unknown>;
     const original = win.showQuickPick;
-    const picks = ["Mashary Rashid Alafasy", "Al-Fatihah"];
+    const picks: unknown[] = [categories.recited, "Mashary Rashid Alafasy", "Al-Fatihah"];
     win.showQuickPick = async () => picks.shift();
     try {
       await vscode.commands.executeCommand(ids.changeRadio);
@@ -128,7 +129,7 @@ for (const name of ["ffplay", "mpg123"]) {
       // the VLC suite leaves another station selected, so pick the live one; changeRadio starts playback itself
       const win = vscode.window as unknown as Record<string, unknown>;
       const original = win.showQuickPick;
-      const picks = ["Amazing short Recitations"];
+      const picks: unknown[] = [categories.live, "Amazing short Recitations"];
       win.showQuickPick = async () => picks.shift();
       try {
         await vscode.commands.executeCommand(ids.changeRadio);

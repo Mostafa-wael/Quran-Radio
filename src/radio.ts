@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { get as fetch } from "https";
-import { RecitedStation, stations, surahs, surahNumber } from "./catalog";
+import { RecitedStation, categories, liveStations, reciters, stations, surahs, surahNumber } from "./catalog";
 import { getPlayer } from "./config";
 import { isPlaying, isSuspended, play, resume, stop, suspend } from "./player";
 import { firstPlayable } from "./probe";
@@ -87,7 +87,14 @@ export async function stopStream() {
 
 /** Command: quranradio.changeRadio. Cancelling either picker changes nothing. */
 export async function changeRadio() {
-  const name = await vscode.window.showQuickPick(stations.map((s) => s.name), { placeHolder: "Select a radio" });
+  const category = await vscode.window.showQuickPick([categories.live, categories.recited], { placeHolder: "What do you want to listen to?" });
+  if (!category) {
+    return;
+  }
+  const live = category === categories.live;
+  const name = await vscode.window.showQuickPick((live ? liveStations() : reciters()).map((s) => s.name), {
+    placeHolder: live ? "Choose a live radio" : "Choose a reciter"
+  });
   const station = stations.find((s) => s.name === name);
   if (!station) {
     return;
@@ -95,7 +102,7 @@ export async function changeRadio() {
   if (station.kind === "live") {
     source = { name: station.name, live: true, urls: [station.url] };
   } else {
-    const picked = await vscode.window.showQuickPick(surahs, { placeHolder: "Select a surah" });
+    const picked = await vscode.window.showQuickPick(surahs, { placeHolder: "Choose a surah" });
     const n = picked && surahNumber(picked);
     if (!n) {
       return;
