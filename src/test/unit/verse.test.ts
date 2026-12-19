@@ -149,8 +149,8 @@ describe("khatma helpers", () => {
     assert.strictEqual(formatKhatma(totalAyat, all, "arabic"), formatVerse(totalAyat, `t${totalAyat - 1}`, "arabic"));
   });
 
-  it("khatmaButtons always shows previous, in order", () => {
-    assert.deepStrictEqual(khatmaButtons(), [icons.read, icons.previous, icons.listen, icons.later, icons.restart]);
+  it("khatmaButtons shows read, previous, next, listen, later, restart in order", () => {
+    assert.deepStrictEqual(khatmaButtons(), [icons.read, icons.previous, icons.next, icons.listen, icons.later, icons.restart]);
   });
 });
 

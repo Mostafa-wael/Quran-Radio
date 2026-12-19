@@ -74,6 +74,13 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
         if (next.wrapped) {
           vscode.window.showInformationMessage("You finished the Quran. Starting again from Al-Fatiha.");
         }
+        // done reading: the notification closes, the next ayah comes at the next timer tick
+      } else if (choice === icons.next) {
+        const next = stepAyah(n, 1);
+        await savePosition(next.n);
+        if (next.wrapped) {
+          vscode.window.showInformationMessage("You finished the Quran. Starting again from Al-Fatiha.");
+        }
         showKhatma(next.n);
       } else if (choice === icons.previous) {
         const prev = stepAyah(n, -1);
