@@ -203,12 +203,42 @@ export function isSuspended(): boolean {
   return suspended !== undefined;
 }
 
+/** Command that asks systemd to send a signal for us, for when the system refuses ours (snap VLC under AppArmor). */
+export function fallbackKillCommand(pid: number, signal: "TERM" | "CONT"): { command: string; args: string[] } {
+  if (!Number.isInteger(pid) || pid <= 0) {
+    throw new Error(`invalid pid: ${pid}`);
+  }
+  return { command: "systemd-run", args: ["--user", "--quiet", "--collect", "kill", `-${signal}`, String(pid)] };
+}
+
+/** Sends a signal to a process we started. Never throws. On Linux, an EACCES refusal is retried through systemd-run. */
+function signalProcess(proc: ChildProcess, signal: "SIGTERM" | "SIGCONT") {
+  const pid = proc.pid as number;
+  try {
+    process.kill(pid, signal);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code !== "EACCES" || process.platform !== "linux") {
+      return; // already gone, or nothing more we can do
+    }
+    try {
+      const { command, args } = fallbackKillCommand(pid, signal === "SIGTERM" ? "TERM" : "CONT");
+      const helper = spawn(command, args, { stdio: "ignore" });
+      helper.on("error", () => undefined); // systemd-run missing: give up quietly
+      helper.unref();
+    } catch {
+      // give up quietly
+    }
+  }
+}
+
 function endChild() {
   const proc = child;
   const ended = childEnded;
   child = undefined;
   childEnded = undefined;
-  proc?.kill();
+  if (proc) {
+    signalProcess(proc, "SIGTERM");
+  }
   ended?.();
 }
 
@@ -260,12 +290,8 @@ export function stop(): void {
   endChild();
   setState("stopped");
   if (paused) {
-    try {
-      process.kill(paused.pid as number, "SIGCONT");
-    } catch {
-      // already gone
-    }
-    paused.kill();
+    signalProcess(paused, "SIGCONT");
+    signalProcess(paused, "SIGTERM");
   }
 }
 
