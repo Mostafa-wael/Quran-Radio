@@ -107,7 +107,7 @@
     "compile": "tsc -p ./",
     "lint": "eslint src",
     "watch": "tsc -watch -p ./",
-    "dev": "npm run compile && node scripts/dev.mjs",
+    "dev": "node scripts/dev.mjs",
     "test:unit": "mocha \"out/test/unit/**/*.test.js\"",
     "test:integration": "vscode-test",
     "test": "npm run compile && npm run test:unit && npm run test:integration",

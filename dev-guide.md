@@ -12,7 +12,7 @@ npm run test:integration    # downloads VS Code and runs the extension in it
 
 CI runs all of the above on Linux, Windows and macOS for every PR.
 
-To try the extension by hand, run `npm run dev`. It compiles and opens an Extension Development Host (your installed `code`) with a separate profile in `.vscode-test/dev-user`, so your own settings and extensions are untouched. The verse appears every minute; edit that profile's settings to try other values. F5 with the "Run Extension" config does the same inside VS Code.
+To try the extension by hand, run `npm run dev`. It packages the extension, installs it into a separate profile in `.vscode-test/dev-user` and opens your installed `code` on it, so your own settings and extensions are untouched. The verse appears every minute; edit that profile's settings to try other values. For breakpoints use F5 with the "Run Extension" config.
 
 Two more checks run outside the PR pipeline:
 
