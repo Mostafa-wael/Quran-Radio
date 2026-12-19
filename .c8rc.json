@@ -1,0 +1,11 @@
+{
+  "all": true,
+  "src": ["src"],
+  "include": ["out/**/*.js"],
+  "exclude": ["out/test/**"],
+  "reporter": ["text-summary", "text"],
+  "check-coverage": true,
+  "lines": 90,
+  "branches": 88,
+  "functions": 90
+}

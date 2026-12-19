@@ -1,0 +1,4 @@
+{
+  "spec": ["out/test/players/**/*.test.js"],
+  "timeout": 30000
+}
