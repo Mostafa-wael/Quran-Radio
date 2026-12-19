@@ -116,3 +116,11 @@ describe("mp3quran.net fallbacks", () => {
     assert.strictEqual(fallback("Bandar Balila", 114), "https://cdn.mp3quran.net/audio/bandar-baleela/r1/114.mp3");
   });
 });
+
+describe("ayah audio", () => {
+  it("the default verse reciter has one file per ayah, numbered across the whole Quran", () => {
+    const station = stations.find((s) => s.name === "Mashary Rashid Alafasy");
+    assert.ok(station && station.kind === "recited" && station.ayahUrl);
+    assert.strictEqual(station.ayahUrl(262), "https://cdn.islamic.network/quran/audio/128/ar.alafasy/262.mp3");
+  });
+});

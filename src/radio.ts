@@ -96,17 +96,17 @@ export async function changeRadio() {
 const defaultReciter = "Mashary Rashid Alafasy";
 
 /**
- * Plays one surah (1-114) with the default reciter, for the random verse notification.
- * If something is already playing, asks first: it would be stopped and the surah starts from its beginning.
+ * Plays one ayah (1-6236, its number in the whole Quran) with the default reciter, for the random verse notification.
+ * If something is already playing, asks first: it would be stopped and not resume where it was.
  */
-export async function playSurah(n: number) {
+export async function playAyah(n: number) {
   const station = stations.find((s) => s.name === defaultReciter);
-  if (!station || station.kind !== "recited") {
+  if (!station || station.kind !== "recited" || !station.ayahUrl) {
     return;
   }
   if (isPlaying()) {
     const choice = await vscode.window.showWarningMessage(
-      `Quran Radio is already playing. Listening to surah ${n} will stop it, and it will not resume where it was.`,
+      "Quran Radio is already playing. Listening to this verse will stop it, and it will not resume where it was.",
       "Stop and listen",
       "Keep playing"
     );
@@ -114,7 +114,7 @@ export async function playSurah(n: number) {
       return;
     }
   }
-  source = surahSource(station, n);
+  source = { name: `${station.name} (ayah ${n})`, live: false, urls: [station.ayahUrl(n)] };
   await stopStream();
   await playStream();
 }
