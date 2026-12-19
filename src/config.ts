@@ -31,6 +31,7 @@ export function getVerseLanguage(): "arabic" | "english" {
   return settings().get<string>("verseLanguage") === "english" ? "english" : "arabic";
 }
 
+/** Verse mode, "random" unless set to "khatma". */
 export function getVerseMode(): "random" | "khatma" {
   return settings().get<string>("verseMode") === "khatma" ? "khatma" : "random";
 }

@@ -19,7 +19,7 @@ Listen to Quran radio and recitations without leaving VS Code, and get a random 
 
 - Play live Quran radio stations, or pick a reciter and a surah.
 - Start and stop from the Quran Radio button in the status bar.
-- Get a random verse as a notification every hour, in Arabic or English. It works offline.
+- Get a verse as a notification every hour, in Arabic or English, either random or in order to read the whole Quran (khatma). It works offline.
 - Turn on an optional reminder to listen to the Quran.
 
 ## Requirements
@@ -54,13 +54,31 @@ Open the Command Palette and type **Quran Radio**.
 | **Quran Radio: Change radio or reciter** | Lets you pick a live radio, or a reciter and a surah. |
 | **Quran Radio: Show a random verse** | Shows a random verse now. |
 
-## Random verse
+## Verses
 
-A random verse appears as a notification every hour, starting an hour after VS Code opens. To see one now, run **Quran Radio: Show a random verse**. The notification has three buttons:
+A verse appears as a notification every hour, starting an hour after VS Code opens. To see one now, run **Quran Radio: Show a random verse**. The `quranradio.verseMode` setting picks how the verse is chosen.
 
-- Another verse shows a different one.
-- Listen to this verse plays it, recited by Mashary Rashid Alafasy. If audio is already playing, you are asked before it is replaced.
-- Turn off stops the notifications. You can turn them back on in the settings.
+VS Code does not show tooltips on notification buttons, so the buttons are single icons:
+
+| Button | Mode | What it does |
+| ------ | ---- | ------------ |
+| ↻ | random | Shows another verse. |
+| 🔊 | both | Plays this verse, recited by Mashary Rashid Alafasy. If audio is already playing, you are asked before it is replaced. |
+| 🔕 | random | Turns the verses off. You can turn them back on in the settings. |
+| ✓ | khatma | Marks this ayah as read and shows the next one. |
+| ◀ | khatma | Goes back to the previous ayah. It is not shown on the first ayah. |
+| ⏳ | khatma | Remind me later. The same ayah comes back at the next interval. |
+| ↺ | khatma | Restarts from Al-Fatiha, after you confirm. |
+
+### Random mode
+
+The default. Each notification shows a random verse.
+
+### Khatma mode
+
+Set `quranradio.verseMode` to `khatma` to read the whole Quran in order, one ayah at a time, starting from Al-Fatiha. The Basmalah is shown before the first ayah of each surah, except Al-Fatiha and At-Tawbah. After the last ayah, ✓ shows "You finished the Quran" and starts again from the beginning.
+
+Your position is saved for your user, so it carries over between sessions and VS Code windows.
 
 ## Settings
 
@@ -68,8 +86,9 @@ Open **Settings** (<kbd>Ctrl</kbd> + <kbd>,</kbd>) and search for `quranradio`.
 
 | Setting | Values | Default | What it does |
 | ------- | ------ | ------- | ------------ |
-| `quranradio.verseInterval` | minutes, such as `15`, `30`, `60`, `120`; `0` is off | `60` | Time between random verses. |
-| `quranradio.verseLanguage` | `arabic`, `english` | `arabic` | Language of the random verse. |
+| `quranradio.verseInterval` | minutes, such as `15`, `30`, `60`, `120`; `0` is off | `60` | Time between verses, in both modes. |
+| `quranradio.verseLanguage` | `arabic`, `english` | `arabic` | Language of the verse. |
+| `quranradio.verseMode` | `random`, `khatma` | `random` | `random` shows a random verse. `khatma` shows the Quran in order, one ayah at a time. |
 | `quranradio.reminderInterval` | hours, such as `1`, `2`, `4`; `0` is off | `0` | Time between reminders to listen to the Quran. |
 | `quranradio.player` | `auto`, `vlc`, `mpv`, `ffplay`, `mpg123` | `auto` | Which player to use. `auto` picks the first one installed. |
 | `quranradio.playerPath` | a file path | empty | Full path to the player, if it is not found automatically. |
