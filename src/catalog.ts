@@ -12,6 +12,8 @@ export interface RecitedStation {
   kind: "recited";
   name: string;
   url(surah: number): string;
+  /** One ayah by its number in the whole Quran (1-6236), where the server has per-ayah files. */
+  ayahUrl?(ayah: number): string;
   /** Same recitation on mp3quran.net, used when url() doesn't serve audio. */
   fallbackUrl?(surah: number): string;
 }
@@ -26,6 +28,7 @@ const islamicNetwork = (name: string, id: string, fallbackBase?: string): Statio
   kind: "recited",
   name,
   url: (n) => `https://cdn.islamic.network/quran/audio-surah/128/ar.${id}/${n}.mp3`,
+  ayahUrl: (n) => `https://cdn.islamic.network/quran/audio/128/ar.${id}/${n}.mp3`,
   fallbackUrl: fallbackBase ? (n) => mp3quranFile(fallbackBase, n) : undefined,
 });
 const mp3quran = (name: string, base: string): Station => ({ kind: "recited", name, url: (n) => mp3quranFile(base, n) });

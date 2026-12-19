@@ -1,8 +1,8 @@
 import * as path from "path";
 import * as vscode from "vscode";
 import { appName, getVerseLanguage, getVerseMinutes } from "./config";
-import { playSurah } from "./radio";
-import { formatVerse, loadVerses, locate, randomAyahNumber } from "./verse";
+import { playAyah } from "./radio";
+import { formatVerse, loadVerses, randomAyahNumber } from "./verse";
 
 const maxTimerMs = 2 ** 31 - 1; // setInterval fires at once beyond this
 
@@ -21,14 +21,13 @@ export function startVerseNotifier(extensionPath: string, log: (msg: string) => 
       }
       const n = randomAyahNumber();
       const text = formatVerse(n, verses[n - 1], language);
-      const { surah } = locate(n);
       pending = true;
-      vscode.window.showInformationMessage(text, "Another verse", "Listen to this surah", "Turn off").then((choice) => {
+      vscode.window.showInformationMessage(text, "Another verse", "Listen to this verse", "Turn off").then((choice) => {
         pending = false;
         if (choice === "Another verse") {
           show();
-        } else if (choice === "Listen to this surah") {
-          return playSurah(surah);
+        } else if (choice === "Listen to this verse") {
+          return playAyah(n);
         } else if (choice === "Turn off") {
           return turnOff();
         }
