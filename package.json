@@ -129,7 +129,7 @@
     "lint": "eslint src",
     "watch": "tsc -watch -p ./",
     "dev": "node scripts/dev.mjs",
-    "test:unit": "mocha \"out/test/unit/**/*.test.js\"",
+    "test:unit": "mocha",
     "test:integration": "vscode-test",
     "test": "npm run compile && npm run test:unit && npm run test:integration",
     "package": "vsce package",
