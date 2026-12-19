@@ -47,7 +47,7 @@ npm run test:scripts        # node --test for scripts/
 npm run test:integration    # needs a display (CI uses xvfb)
 npm run test:e2e            # manual, real players, see below
 npm run check:streams       # after compile, hits every station URL
-npm run dev                 # compile, then open an Extension Development Host with a throwaway profile (verse every minute)
+npm run dev                 # open a VS Code window with the extension installed in a throwaway profile (verse every minute)
 ```
 
 ## Constraints that are easy to break
