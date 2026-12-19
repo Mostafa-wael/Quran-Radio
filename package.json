@@ -74,7 +74,7 @@
           "default": "auto"
         },
         "quranradio.playerPath": {
-          "description": "Full path to the player program, for example /usr/bin/vlc. Leave empty to find it automatically.",
+          "description": "Full path to the player program, for example /usr/bin/vlc on Linux or C:\\Program Files\\VideoLAN\\VLC\\vlc.exe on Windows. Leave empty to find it automatically.",
           "type": "string",
           "scope": "machine"
         },
@@ -84,17 +84,18 @@
           "scope": "machine"
         },
         "quranradio.reminderInterval": {
-          "description": "Hours between reminders to listen to the Quran. Leave empty for no reminder.",
-          "type": "number"
+          "description": "Hours between reminders to listen to the Quran. For example 1, 2 or 4. Set to 0 to turn reminders off.",
+          "type": "number",
+          "default": 0
         },
         "quranradio.verseInterval": {
-          "description": "Minutes between random verse notifications. Set to 0 to turn them off.",
+          "description": "Minutes between random verse notifications. For example 15, 30, 60 or 120. Set to 0 to turn them off.",
           "type": "number",
           "minimum": 0,
           "default": 60
         },
         "quranradio.verseLanguage": {
-          "description": "Language of the random verse notification.",
+          "description": "Language of the random verse notification: Arabic or English.",
           "type": "string",
           "enum": [
             "arabic",

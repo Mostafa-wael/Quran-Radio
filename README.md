@@ -66,14 +66,14 @@ A random verse appears as a notification every hour, starting an hour after VS C
 
 Open **Settings** (<kbd>Ctrl</kbd> + <kbd>,</kbd>) and search for `quranradio`.
 
-| Setting | Default | What it does |
-| ------- | ------- | ------------ |
-| `quranradio.verseInterval` | `60` | Minutes between random verses. `0` turns them off. |
-| `quranradio.verseLanguage` | `arabic` | Language of the random verse: `arabic` or `english`. |
-| `quranradio.reminderInterval` | not set | Hours between reminders to listen to the Quran. Leave it empty for no reminder. |
-| `quranradio.player` | `auto` | Which player to use: `auto`, `vlc`, `mpv`, `ffplay` or `mpg123`. `auto` picks the first one installed. |
-| `quranradio.playerPath` | empty | Full path to the player, if it is not found automatically. |
-| `quranradio.vlc_path` | empty | Older setting for the VLC path. It still works. Prefer `playerPath`. |
+| Setting | Values | Default | What it does |
+| ------- | ------ | ------- | ------------ |
+| `quranradio.verseInterval` | minutes, such as `15`, `30`, `60`, `120`; `0` is off | `60` | Time between random verses. |
+| `quranradio.verseLanguage` | `arabic`, `english` | `arabic` | Language of the random verse. |
+| `quranradio.reminderInterval` | hours, such as `1`, `2`, `4`; `0` is off | `0` | Time between reminders to listen to the Quran. |
+| `quranradio.player` | `auto`, `vlc`, `mpv`, `ffplay`, `mpg123` | `auto` | Which player to use. `auto` picks the first one installed. |
+| `quranradio.playerPath` | a file path | empty | Full path to the player, if it is not found automatically. |
+| `quranradio.vlc_path` | a file path | empty | Older setting for the VLC path. It still works. Prefer `playerPath`. |
 
 The two path settings can only be set in your user settings, not in a workspace, so a project cannot choose which program runs.
 
