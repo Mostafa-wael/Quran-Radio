@@ -94,7 +94,7 @@ describe("package.json security", () => {
     assert.strictEqual(setting.default, "random");
     assert.deepStrictEqual(setting.enumDescriptions, [
       "A random verse each time.",
-      "Verses in order from Al-Fatiha, so you can read the whole Quran. Buttons are icons: read, previous, listen, remind later, restart.",
+      "Verses in order from Al-Fatiha, so you can read the whole Quran. Buttons are icons: read, previous, next, listen, restart.",
     ]);
   });
 });

@@ -68,8 +68,9 @@ VS Code does not show hover text on notification buttons, so the buttons are sin
 | ✓ | khatma | Done reading: marks this ayah as read and closes the notification. The next ayah comes at the next interval. |
 | ◀ | khatma | Goes back to the previous ayah. On the first ayah it jumps to the last ayah of the Quran. |
 | ▶ | khatma | Skips ahead to the next ayah and shows it now. Your saved position moves with it. After the last ayah it jumps to the first and shows "You finished the Quran". |
-| ⏳ | khatma | Remind me later. The same ayah comes back at the next interval. Just closing the notification does the same. |
 | ↺ | khatma | Restarts from Al-Fatiha, after you confirm. |
+
+Closing the notification with its X leaves your position unchanged, so the same ayah comes back at the next interval.
 
 ### Random mode
 

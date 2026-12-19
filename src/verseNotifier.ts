@@ -103,6 +103,7 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
           showKhatma(n);
         }
       }
+      // closing the notification with its X keeps the same ayah, shown again at the next interval
     });
   };
 

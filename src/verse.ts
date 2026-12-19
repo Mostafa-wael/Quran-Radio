@@ -81,9 +81,9 @@ export function formatKhatma(n: number, verses: string[], language: "arabic" | "
   return `${language === "arabic" ? `﴾${verses[0]}﴿` : verses[0]} ${text}`;
 }
 
-export const icons = { read: "✓", previous: "◀", next: "▶", listen: "🔊", later: "⏳", restart: "↺", another: "↻", off: "🔕" };
+export const icons = { read: "✓", previous: "◀", next: "▶", listen: "🔊", restart: "↺", another: "↻", off: "🔕" };
 
-/** Buttons of the khatma notification, always in this order (previous and next are shown on every ayah and wrap around the Quran). */
+/** Buttons of the khatma notification, always in this order. Previous and next are shown on every ayah and wrap around the Quran. Closing the notification with its X keeps the position. */
 export function khatmaButtons(): string[] {
-  return [icons.read, icons.previous, icons.next, icons.listen, icons.later, icons.restart];
+  return [icons.read, icons.previous, icons.next, icons.listen, icons.restart];
 }
