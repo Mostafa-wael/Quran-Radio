@@ -42,7 +42,7 @@ Install **Quran Radio** from the [Visual Studio Marketplace](https://marketplace
 
 1. Click **Quran Radio** in the status bar to start the default radio.
 2. Click it again to stop. Hover over it to see what is playing.
-3. To choose another radio or a reciter and surah, click the ▾ button next to it, or open the Command Palette (<kbd>F1</kbd> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>) and run **Quran Radio: Change radio or reciter**.
+3. To choose another radio or a reciter and surah, click the ▾ button next to it, or open the Command Palette (<kbd>F1</kbd> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>) and run **Quran Radio: Change radio or reciter**. It first asks "Live radio" or "Recitations by reciter", then shows that list.
 
 ## Commands
 
@@ -52,7 +52,7 @@ Open the Command Palette and type **Quran Radio**.
 | ------- | ------------ |
 | **Quran Radio: Play** | Plays the current radio or surah. |
 | **Quran Radio: Stop** | Stops playback. |
-| **Quran Radio: Change radio or reciter** | Lets you pick a live radio, or a reciter and a surah. |
+| **Quran Radio: Change radio or reciter** | Asks "Live radio" or "Recitations by reciter" first, then lets you pick a live radio, or a reciter and a surah. |
 | **Quran Radio: Show a verse** | Shows a verse now, in the current mode. |
 
 ## Verses

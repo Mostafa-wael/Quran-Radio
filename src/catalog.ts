@@ -59,6 +59,15 @@ export const stations: Station[] = [
 ];
 
 /** Surah names in mushaf order: surahs[0] is surah 1. */
+export const liveStations = (): LiveStation[] => stations.filter((s): s is LiveStation => s.kind === "live");
+export const reciters = (): RecitedStation[] => stations.filter((s): s is RecitedStation => s.kind === "recited");
+
+/** First-level picker choices of "Change radio or reciter". */
+export const categories = {
+  live: { label: "$(broadcast) Live radio", description: "Streams that play all day" },
+  recited: { label: "$(book) Recitations by reciter", description: "Pick a reciter, then a surah" },
+};
+
 export const surahs = [
   "Al-Fatihah",
   "Al-Baqarah",

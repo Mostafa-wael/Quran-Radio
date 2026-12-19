@@ -1,12 +1,13 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
+import { categories } from "../../catalog";
 import { commands as ids } from "../../commands";
 
 type Win = Record<string, unknown>;
 const win = vscode.window as unknown as Win;
 
 /** Replaces vscode.window methods for one test; returns the messages they were called with. */
-function stubWindow(picks: (string | undefined)[]) {
+function stubWindow(picks: unknown[]) {
   const originals = new Map<string, unknown>();
   const shown: string[] = [];
   const replace = (name: string, fn: unknown) => { originals.set(name, win[name]); win[name] = fn; };
@@ -46,7 +47,7 @@ describe("extension (running in VS Code)", () => {
   });
 
   it("cancelling the surah picker does nothing", async () => {
-    const s = stubWindow(["Mashary Rashid Alafasy", undefined]);
+    const s = stubWindow([categories.recited, "Mashary Rashid Alafasy", undefined]);
     restore = s.restore;
     await vscode.commands.executeCommand(ids.changeRadio);
     assert.deepStrictEqual(s.shown, []);
