@@ -16,7 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - Commands have clearer names in the Command Palette: "Quran Radio: Play", "Quran Radio: Stop" and "Quran Radio: Change radio or reciter".
-- Settings have plainer descriptions, and the README now covers requirements, settings and troubleshooting.
+- Settings have plainer descriptions that list the values they accept, and the README now covers requirements, settings and troubleshooting.
 
 ## [1.1.0] - 2026-12-17
 
