@@ -19,11 +19,16 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
 
   // Shows a notification and runs `onChoice` with the pressed button; keeps the pendingSince guard and error handling in one place.
   const present = (text: string, buttons: string[], onChoice: (choice: string | undefined) => unknown): void => {
-    pendingSince = Date.now();
+    const mine = pendingSince = Date.now();
     vscode.window.showInformationMessage(text, ...buttons).then((choice) => {
       pendingSince = 0;
       return onChoice(choice);
-    }).then(undefined, (err) => { pendingSince = 0; log(`verse action failed: ${err}`); });
+    }).then(undefined, (err) => {
+      if (pendingSince === mine) { // not replaced by a newer notification
+        pendingSince = 0;
+      }
+      log(`verse action failed: ${err}`);
+    });
   };
 
   const savePosition = async (n: number): Promise<void> => {
@@ -78,7 +83,14 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
       } else if (choice === icons.listen) {
         return playAyah(n);
       } else if (choice === icons.restart) {
-        const sure = await vscode.window.showWarningMessage("Restart your khatma from Al-Fatiha?", "Restart", "Cancel");
+        pendingSince = Date.now(); // hold the guard while the warning is open; the next showKhatma sets it again
+        let sure: string | undefined;
+        try {
+          sure = await vscode.window.showWarningMessage("Restart your khatma from Al-Fatiha?", "Restart", "Cancel");
+        } catch (err) {
+          pendingSince = 0;
+          throw err;
+        }
         if (sure === "Restart") {
           await savePosition(1);
           showKhatma(1);
