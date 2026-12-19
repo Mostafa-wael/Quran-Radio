@@ -106,6 +106,19 @@
             "English translation (Saheeh International)"
           ],
           "default": "arabic"
+        },
+        "quranradio.verseMode": {
+          "description": "How verse notifications pick the verse. Uses the interval set by quranradio.verseInterval.",
+          "type": "string",
+          "enum": [
+            "random",
+            "khatma"
+          ],
+          "enumDescriptions": [
+            "A random verse each time.",
+            "Verses in order from Al-Fatiha, so you can read the whole Quran. Buttons are icons: read, previous, listen, remind later, restart."
+          ],
+          "default": "random"
         }
       }
     }

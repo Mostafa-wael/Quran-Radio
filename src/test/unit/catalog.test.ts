@@ -85,6 +85,18 @@ describe("package.json security", () => {
     const pkg = require("../../../package.json");
     assert.strictEqual(pkg.contributes.configuration.properties["quranradio.playerPath"].scope, "machine");
   });
+  it("verseMode is a random/khatma enum that defaults to random", () => {
+    const pkg = require("../../../package.json");
+    const setting = pkg.contributes.configuration.properties["quranradio.verseMode"];
+    assert.ok(setting, "quranradio.verseMode is missing");
+    assert.strictEqual(setting.type, "string");
+    assert.deepStrictEqual(setting.enum, ["random", "khatma"]);
+    assert.strictEqual(setting.default, "random");
+    assert.deepStrictEqual(setting.enumDescriptions, [
+      "A random verse each time.",
+      "Verses in order from Al-Fatiha, so you can read the whole Quran. Buttons are icons: read, previous, listen, remind later, restart.",
+    ]);
+  });
 });
 
 describe("mp3quran.net fallbacks", () => {

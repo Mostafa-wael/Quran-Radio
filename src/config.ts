@@ -30,3 +30,7 @@ export function getVerseMinutes(): number {
 export function getVerseLanguage(): "arabic" | "english" {
   return settings().get<string>("verseLanguage") === "english" ? "english" : "arabic";
 }
+
+export function getVerseMode(): "random" | "khatma" {
+  return settings().get<string>("verseMode") === "khatma" ? "khatma" : "random";
+}
