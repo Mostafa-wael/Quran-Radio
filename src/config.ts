@@ -26,8 +26,7 @@ export function getVerseMinutes(): number {
   return typeof v === "number" && v >= 0 ? v : 60;
 }
 
-/** Translation edition shown under a verse: "none" or a data file name such as "en.sahih". */
-export function getVerseTranslation(): string {
-  const v = settings().get<string>("verseTranslation");
-  return v === "en.sahih" ? v : "none";
+/** Language of the verse, "arabic" unless set to "english". */
+export function getVerseLanguage(): "arabic" | "english" {
+  return settings().get<string>("verseLanguage") === "english" ? "english" : "arabic";
 }

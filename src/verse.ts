@@ -41,9 +41,9 @@ export function loadVerses(file: string, log: (msg: string) => void = () => unde
   }
 }
 
-/** ﴾text﴿ (Al-Baqarah 2:255), with the translation on the next line when given. Same bracket order as the reminder. */
-export function formatVerse(n: number, arabic: string, translation?: string): string {
+/** ﴾text﴿ (Al-Baqarah 2:255) for Arabic (same bracket order as the reminder), or text (Al-Baqarah 2:255) for English. */
+export function formatVerse(n: number, text: string, language: "arabic" | "english" = "arabic"): string {
   const { surah, ayah } = locate(n);
-  const line = `﴾${arabic}﴿ (${surahs[surah - 1]} ${surah}:${ayah})`;
-  return translation ? `${line}\n${translation}` : line;
+  const ref = `(${surahs[surah - 1]} ${surah}:${ayah})`;
+  return language === "arabic" ? `﴾${text}﴿ ${ref}` : `${text} ${ref}`;
 }

@@ -34,7 +34,7 @@ Read these first, they are the source of truth:
 | `src/test/unit` | Mocha unit tests, no VS Code needed |
 | `src/test/integration` | Runs the extension inside a downloaded VS Code |
 | `src/test/e2e` | Manual, Linux only, plays real audio |
-| `scripts/` | `changelog.mjs` (release prep, release notes), `check-streams.mjs` (station health), `fetch-quran-data.mjs` (regenerates `data/`, run by hand after `npm run compile`) |
+| `scripts/` | `changelog.mjs` (release prep, release notes), `check-streams.mjs` (station health), `fetch-quran-data.mjs` (regenerates `data/`, run by hand after `npm run compile`), `dev.mjs` (`npm run dev`) |
 | `.github/workflows` | `ci.yml`, `release.yml`, `codeql.yml`, `stream-check.yml` (weekly) |
 
 ## Commands
@@ -47,6 +47,7 @@ npm run test:scripts        # node --test for scripts/
 npm run test:integration    # needs a display (CI uses xvfb)
 npm run test:e2e            # manual, real players, see below
 npm run check:streams       # after compile, hits every station URL
+npm run dev                 # compile, then open an Extension Development Host with a throwaway profile (verse every minute)
 ```
 
 ## Constraints that are easy to break

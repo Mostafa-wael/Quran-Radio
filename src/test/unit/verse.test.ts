@@ -54,8 +54,8 @@ describe("formatVerse", () => {
   it("formats Arabic only", () => {
     assert.strictEqual(formatVerse(262, "نص"), "﴾نص﴿ (Al-Baqarah 2:255)");
   });
-  it("puts the translation on the next line", () => {
-    assert.strictEqual(formatVerse(1, "نص", "text"), "﴾نص﴿ (Al-Fatihah 1:1)\ntext");
+  it("formats English without the Arabic brackets", () => {
+    assert.strictEqual(formatVerse(1, "text", "english"), "text (Al-Fatihah 1:1)");
   });
 });
 
