@@ -81,7 +81,24 @@ export function formatKhatma(n: number, verses: string[], language: "arabic" | "
   return `${language === "arabic" ? `﴾${verses[0]}﴿` : verses[0]} ${text}`;
 }
 
-export const icons = { read: "✓", previous: "◀", next: "▶", listen: "🔊", restart: "↺", another: "↻", off: "🔕" };
+export const icons = { read: "✓", previous: "◀", next: "▶", listen: "🔊", restart: "↺", another: "↻", khatma: "📖" };
+
+/** Buttons of the random notification, always in this order. */
+export function randomButtons(): string[] {
+  return [icons.another, icons.listen, icons.khatma];
+}
+
+/** Text of the popup that explains khatma mode, shown before switching to it. */
+export function khatmaIntro(minutes: number): string {
+  const every = minutes === 1 ? "1 minute" : `${minutes} minutes`;
+  return "Khatma means reading the whole Quran through. "
+    + "Verses come in order from Al-Fatiha instead of at random. "
+    + `You get one ayah every ${every}. `
+    + "The Basmalah is shown at the start of each surah. "
+    + "The buttons let you mark an ayah as read, go back or forward, listen, or restart. "
+    + "Your place is saved. "
+    + "To go back, change \"Verse Mode\" to random in the Quran Radio settings.";
+}
 
 /** Buttons of the khatma notification, always in this order. Previous and next are shown on every ayah and wrap around the Quran. Closing the notification with its X keeps the position. */
 export function khatmaButtons(): string[] {

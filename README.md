@@ -56,7 +56,7 @@ Open the Command Palette and type **Quran Radio**.
 
 ## Verses
 
-A verse appears as a notification every hour, starting an hour after VS Code opens. To see one now, run **Quran Radio: Show a verse**. The `quranradio.verseMode` setting picks how the verse is chosen.
+A verse appears as a notification every hour, starting an hour after VS Code opens. To see one now, run **Quran Radio: Show a verse**. The `quranradio.verseMode` setting picks how the verse is chosen. To turn verses off, set `quranradio.verseInterval` to 0.
 
 VS Code does not show hover text on notification buttons, so the buttons are single icons and this table is the reference:
 
@@ -64,7 +64,7 @@ VS Code does not show hover text on notification buttons, so the buttons are sin
 | ------ | ---- | ------------ |
 | ↻ | random | Shows another verse. |
 | 🔊 | both | Plays this verse, recited by Mashary Rashid Alafasy. If audio is already playing, it is paused and resumes afterwards. If it cannot be paused (Windows, or a confined snap VLC), you are asked first, because it would be stopped for good. |
-| 🔕 | random | Turns the verses off. You can turn them back on in the settings. |
+| 📖 | random | Opens a popup that explains khatma mode (reading the whole Quran in order). Press "Switch to khatma" in it to switch and see your saved ayah at once; close it to change nothing. |
 | ✓ | khatma | Done reading: marks this ayah as read and closes the notification. The next ayah comes at the next interval. |
 | ◀ | khatma | Goes back to the previous ayah. On the first ayah it jumps to the last ayah of the Quran. |
 | ▶ | khatma | Skips ahead to the next ayah and shows it now. Your saved position moves with it. After the last ayah it jumps to the first and shows "You finished the Quran". |

@@ -8,6 +8,8 @@ import {
   formatVerse,
   icons,
   khatmaButtons,
+  khatmaIntro,
+  randomButtons,
   khatmaPosition,
   loadVerses,
   locate,
@@ -151,6 +153,24 @@ describe("khatma helpers", () => {
 
   it("khatmaButtons shows read, previous, next, listen, restart in order", () => {
     assert.deepStrictEqual(khatmaButtons(), [icons.read, icons.previous, icons.next, icons.listen, icons.restart]);
+  });
+});
+
+describe("random mode", () => {
+  it("randomButtons shows another, listen, khatma in order", () => {
+    assert.deepStrictEqual(randomButtons(), [icons.another, icons.listen, icons.khatma]);
+    assert.ok(!Object.values(icons).includes("🔕"));
+  });
+
+  it("khatmaIntro names the interval, singular for 1, and the key terms", () => {
+    assert.ok(khatmaIntro(30).includes("every 30 minutes"));
+    assert.ok(khatmaIntro(1).includes("every 1 minute."));
+    const t = khatmaIntro(60);
+    for (const word of ["Al-Fatiha", "Basmalah", "Verse Mode", "random", "saved"]) {
+      assert.ok(t.includes(word), word);
+    }
+    assert.ok(!t.includes("\u2014"));
+    assert.ok(t.split(/\s+/).length < 90);
   });
 });
 

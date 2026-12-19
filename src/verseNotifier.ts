@@ -2,11 +2,12 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { appName, getVerseLanguage, getVerseMinutes, getVerseMode } from "./config";
 import { playAyah } from "./radio";
-import { formatKhatma, formatVerse, icons, khatmaButtons, khatmaPosition, loadVerses, randomAyahNumber, stepAyah } from "./verse";
+import { formatKhatma, formatVerse, icons, khatmaButtons, khatmaIntro, khatmaPosition, loadVerses, randomAyahNumber, randomButtons, stepAyah } from "./verse";
 
 const maxTimerMs = 2 ** 31 - 1; // setInterval fires at once beyond this
 
 const khatmaKey = "quranradio.khatmaAyah";
+const switchLabel = "Switch to khatma";
 
 /**
  * Shows a verse every "verseInterval" minutes (first one after one interval), restarting when the settings change.
@@ -50,13 +51,13 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
       return;
     }
     const n = randomAyahNumber();
-    present(formatVerse(n, data.verses[n - 1], data.language), [icons.another, icons.listen, icons.off], (choice) => {
+    present(formatVerse(n, data.verses[n - 1], data.language), randomButtons(), async (choice) => {
       if (choice === icons.another) {
         show();
       } else if (choice === icons.listen) {
         return playAyah(n);
-      } else if (choice === icons.off) {
-        return turnOff();
+      } else if (choice === icons.khatma) {
+        return offerKhatma();
       }
     });
   };
@@ -120,13 +121,26 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
     }
   };
 
-  // Writes 0 to user settings, and to workspace settings too when the workspace overrides the value (it would win otherwise).
-  const turnOff = async () => {
-    const cfg = vscode.workspace.getConfiguration(appName);
-    await cfg.update("verseInterval", 0, vscode.ConfigurationTarget.Global);
-    if (cfg.inspect("verseInterval")?.workspaceValue !== undefined) {
-      await cfg.update("verseInterval", 0, vscode.ConfigurationTarget.Workspace);
+  // Explains khatma mode in a modal; on "Switch to khatma" saves the mode (user settings, and workspace settings when the workspace overrides it) and shows the saved ayah.
+  const offerKhatma = async (): Promise<void> => {
+    const mine = pendingSince = Date.now(); // hold the guard while the modal is open
+    let choice: string | undefined;
+    try {
+      choice = await vscode.window.showInformationMessage(khatmaIntro(getVerseMinutes()), { modal: true }, switchLabel);
+    } finally {
+      if (pendingSince === mine) {
+        pendingSince = 0;
+      }
     }
+    if (choice !== switchLabel) {
+      return;
+    }
+    const cfg = vscode.workspace.getConfiguration(appName);
+    await cfg.update("verseMode", "khatma", vscode.ConfigurationTarget.Global);
+    if (cfg.inspect("verseMode")?.workspaceValue !== undefined) {
+      await cfg.update("verseMode", "khatma", vscode.ConfigurationTarget.Workspace);
+    }
+    showKhatma(khatmaPosition(context.globalState.get(khatmaKey)));
   };
 
   let timer: ReturnType<typeof setInterval> | undefined;
