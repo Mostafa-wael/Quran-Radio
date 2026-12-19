@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import { get as fetch } from "https";
 import { RecitedStation, stations, surahs, surahNumber } from "./catalog";
 import { getPlayer } from "./config";
-import { isPlaying, play, stop } from "./player";
+import { isPlaying, isSuspended, play, resume, stop, suspend } from "./player";
 import { firstPlayable } from "./probe";
 
 let log: (msg: string) => void = () => undefined;
@@ -36,6 +36,11 @@ function hasConnection(): Promise<boolean> {
 
 /** Command: quranradio.play */
 export async function playStream() {
+  await start(false);
+}
+
+/** Plays `source`. With `overlay`, what is playing is paused and resumes when this ends. `onEnd` runs when it ends, however it ends. */
+async function start(overlay: boolean, onEnd?: () => void) {
   if (!(await hasConnection())) {
     vscode.window.showInformationMessage("Can't play, no internet connection.");
     return;
@@ -57,12 +62,13 @@ export async function playStream() {
   log(`play ${url} with ${player.name} at "${command}"`);
   play(command, player.args(url), {
     log,
+    onEnd,
     onError: (err) => {
       vscode.window.showErrorMessage(
         `Quran Radio: could not start ${player.name} at "${command}" (${err.message}). Install ${player.name} or set "quranradio.playerPath" in your user settings.`
       );
     },
-  });
+  }, overlay);
 }
 
 /** Command: quranradio.stop. Only stops the player this extension started. */
@@ -97,7 +103,8 @@ const defaultReciter = "Mashary Rashid Alafasy";
 
 /**
  * Plays one ayah (1-6236, its number in the whole Quran) with the default reciter, for the random verse notification.
- * If something is already playing, asks first: it would be stopped and not resume where it was.
+ * What was playing is paused and resumes afterwards, where it was. If it cannot be paused (Windows, a confined snap VLC),
+ * asks first, because it would be stopped for good.
  */
 export async function playAyah(n: number) {
   const station = stations.find((s) => s.name === defaultReciter);
@@ -105,16 +112,33 @@ export async function playAyah(n: number) {
     return;
   }
   if (isPlaying()) {
-    const choice = await vscode.window.showWarningMessage(
-      "Quran Radio is already playing. Listening to this verse will stop it, and it will not resume where it was.",
-      "Stop and listen",
-      "Keep playing"
-    );
-    if (choice !== "Stop and listen") {
-      return;
+    if (suspend()) {
+      vscode.window.showInformationMessage("Quran Radio is paused while this verse plays. It resumes right after.");
+    } else {
+      const choice = await vscode.window.showWarningMessage(
+        "Quran Radio is already playing and cannot be paused here. Listening to this verse will stop it, and it will not resume.",
+        "Stop and listen",
+        "Keep playing"
+      );
+      if (choice !== "Stop and listen") {
+        return;
+      }
     }
   }
-  source = { name: `${station.name} (ayah ${n})`, live: false, urls: [station.ayahUrl(n)] };
-  await stopStream();
-  await playStream();
+  const previous = source;
+  const ayah = { name: `${station.name} (ayah ${n})`, live: false, urls: [station.ayahUrl(n)] };
+  const restore = () => {
+    if (source === ayah) {
+      source = previous; // so Play afterwards replays what you had, not this ayah
+    }
+  };
+  source = ayah;
+  await start(true, restore);
+  if (!isPlaying()) {
+    // the verse never started (offline, no player, no audio): put things back
+    restore();
+    if (isSuspended()) {
+      resume();
+    }
+  }
 }

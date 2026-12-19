@@ -4,10 +4,15 @@ import * as path from "path";
 
 // The one player process this extension started. We only ever kill this one.
 let child: ChildProcess | undefined;
+// What was playing when a verse took over (see play's `overlay`): paused with SIGSTOP, resumed when the verse ends.
+let suspended: ChildProcess | undefined;
+// Called once when the current `child` ends, however it ends (finished, stopped or replaced).
+let childEnded: (() => void) | undefined;
 
 export interface PlayerEvents {
   onError(err: Error): void; // could not start (e.g. player not installed)
   onExit?(): void; // stopped by itself (e.g. surah finished), not via stop()
+  onEnd?(): void; // this process is over for any reason: finished, stopped or replaced
   log?(msg: string): void;
 }
 
@@ -160,41 +165,108 @@ export function resolvePlayer(
   return { player, command };
 }
 
+/** Pauses what is playing so something short can play over it. False if nothing plays or the OS refuses (Windows, confined snap VLC). */
+export function suspend(): boolean {
+  if (!child || suspended || process.platform === "win32") {
+    return false;
+  }
+  try {
+    process.kill(child.pid as number, "SIGSTOP");
+  } catch {
+    return false;
+  }
+  suspended = child;
+  child = undefined;
+  return true;
+}
+
+/** Continues the paused player, if any. Returns whether one was resumed. */
+export function resume(): boolean {
+  const proc = suspended;
+  suspended = undefined;
+  if (!proc) {
+    return false;
+  }
+  try {
+    process.kill(proc.pid as number, "SIGCONT");
+  } catch {
+    // it died while paused
+    setState("stopped");
+    return false;
+  }
+  child = proc;
+  setState("playing");
+  return true;
+}
+
+export function isSuspended(): boolean {
+  return suspended !== undefined;
+}
+
+function endChild() {
+  const proc = child;
+  const ended = childEnded;
+  child = undefined;
+  childEnded = undefined;
+  proc?.kill();
+  ended?.();
+}
+
 /**
  * Runs a player command, replacing whatever this extension was already playing.
+ * With `overlay`, what was playing is paused instead (see suspend) and resumes when this one ends.
  * No shell is involved, so the path and URL are never interpreted as commands.
  */
-export function play(command: string, args: string[], events: PlayerEvents): ChildProcess {
-  stop();
+export function play(command: string, args: string[], events: PlayerEvents, overlay = false): ChildProcess {
+  if (overlay && (suspended || suspend())) {
+    endChild(); // an earlier overlay, if any
+  } else {
+    stop();
+  }
   setState("playing"); // before spawn, so the button flips as the player starts
   const proc = spawn(command, args, { stdio: "ignore", windowsHide: true });
   child = proc;
+  childEnded = events.onEnd;
   // events from a replaced or stopped process are ignored
+  const over = () => {
+    child = undefined;
+    childEnded = undefined;
+    events.onEnd?.();
+    if (!resume()) {
+      setState("stopped");
+    }
+  };
   proc.on("error", (err) => {
     events.log?.(`player error: ${err.message}`);
     if (child === proc) {
-      child = undefined;
-      setState("stopped");
+      over();
       events.onError(err);
     }
   });
   proc.on("exit", (code, signal) => {
     events.log?.(`player exit (code ${code}, signal ${signal})`);
     if (child === proc) {
-      child = undefined;
-      setState("stopped");
+      over();
       events.onExit?.();
     }
   });
   return proc;
 }
 
-/** Stops the player process this extension started, if any. */
+/** Stops the player process this extension started, if any, and one it had paused. */
 export function stop(): void {
-  const proc = child;
-  child = undefined;
+  const paused = suspended;
+  suspended = undefined;
+  endChild();
   setState("stopped");
-  proc?.kill();
+  if (paused) {
+    try {
+      process.kill(paused.pid as number, "SIGCONT");
+    } catch {
+      // already gone
+    }
+    paused.kill();
+  }
 }
 
 export function isPlaying(): boolean {

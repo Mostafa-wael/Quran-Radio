@@ -11,7 +11,8 @@ const maxTimerMs = 2 ** 31 - 1; // setInterval fires at once beyond this
  * `show` is the quranradio.showVerse command.
  */
 export function startVerseNotifier(extensionPath: string, log: (msg: string) => void) {
-  let pending = false; // a verse notification is still open: the timer skips its tick so they do not stack up
+  let pendingSince = 0; // when the verse notification still open was shown; 0 if none. The timer skips ticks meanwhile, so they do not stack up
+  let intervalMs = 0;
   const show = (): void => {
     try {
       const language = getVerseLanguage();
@@ -21,9 +22,9 @@ export function startVerseNotifier(extensionPath: string, log: (msg: string) => 
       }
       const n = randomAyahNumber();
       const text = formatVerse(n, verses[n - 1], language);
-      pending = true;
+      pendingSince = Date.now();
       vscode.window.showInformationMessage(text, "Another verse", "Listen to this verse", "Turn off").then((choice) => {
-        pending = false;
+        pendingSince = 0;
         if (choice === "Another verse") {
           show();
         } else if (choice === "Listen to this verse") {
@@ -31,9 +32,9 @@ export function startVerseNotifier(extensionPath: string, log: (msg: string) => 
         } else if (choice === "Turn off") {
           return turnOff();
         }
-      }).then(undefined, (err) => { pending = false; log(`verse action failed: ${err}`); });
+      }).then(undefined, (err) => { pendingSince = 0; log(`verse action failed: ${err}`); });
     } catch (err) {
-      pending = false;
+      pendingSince = 0;
       log(`could not show a verse: ${err}`);
     }
   };
@@ -55,7 +56,9 @@ export function startVerseNotifier(extensionPath: string, log: (msg: string) => 
     }
     const minutes = getVerseMinutes();
     if (minutes > 0) {
-      timer = setInterval(() => !pending && show(), Math.min(minutes * 60 * 1000, maxTimerMs));
+      intervalMs = Math.min(minutes * 60 * 1000, maxTimerMs);
+      // An unanswered notification skips the next ticks, but not forever: after three intervals show a new one.
+      timer = setInterval(() => (!pendingSince || Date.now() - pendingSince > 3 * intervalMs) && show(), intervalMs);
     }
   };
   schedule();
