@@ -1,6 +1,6 @@
 import * as path from "path";
 import * as vscode from "vscode";
-import { appName, getVerseMinutes, getVerseTranslation } from "./config";
+import { appName, getVerseLanguage, getVerseMinutes } from "./config";
 import { playSurah } from "./radio";
 import { formatVerse, loadVerses, locate, randomAyahNumber } from "./verse";
 
@@ -14,15 +14,13 @@ export function startVerseNotifier(extensionPath: string, log: (msg: string) => 
   let pending = false; // a verse notification is still open: the timer skips its tick so they do not stack up
   const show = (): void => {
     try {
-      const dir = path.join(extensionPath, "data");
-      const arabic = loadVerses(path.join(dir, "quran-uthmani.json"), log);
-      if (!arabic) {
+      const language = getVerseLanguage();
+      const verses = loadVerses(path.join(extensionPath, "data", language === "arabic" ? "quran-uthmani.json" : "en.sahih.json"), log);
+      if (!verses) {
         return;
       }
-      const edition = getVerseTranslation();
-      const translation = edition === "none" ? undefined : loadVerses(path.join(dir, `${edition}.json`), log);
       const n = randomAyahNumber();
-      const text = formatVerse(n, arabic[n - 1], translation && translation[n - 1]);
+      const text = formatVerse(n, verses[n - 1], language);
       const { surah } = locate(n);
       pending = true;
       vscode.window.showInformationMessage(text, "Another verse", "Listen to this surah", "Turn off").then((choice) => {
