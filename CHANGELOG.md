@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Khatma mode: set "quranradio.verseMode" to "khatma" to read the Quran in order, one ayah at a time, from Al-Fatiha. Your position is saved between sessions and windows.
+- The khatma notification has buttons to mark the ayah as read and show the next, go back to the previous one, listen to it, be reminded later, and restart from Al-Fatiha (after you confirm).
+- The Basmalah is shown before the first ayah of each surah, except Al-Fatiha and At-Tawbah. After the last ayah you see "You finished the Quran" and the reading starts again.
+- The setting "quranradio.verseMode" chooses between "random" (the default) and "khatma". Both use "quranradio.verseInterval".
+
+### Changed
+
+- The command "Quran Radio: Show a random verse" is now "Quran Radio: Show a verse", because it follows the verse mode.
+- The buttons on the random verse notification are now icons: another verse, listen to this verse, and turn the verses off. The README explains each one.
+
+### Fixed
+
+- The Basmalah was glued to the first ayah of Al-Tin and Al-Qadr in the verse notification.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

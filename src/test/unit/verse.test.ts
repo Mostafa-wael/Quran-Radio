@@ -3,7 +3,20 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { ayahCounts } from "../../catalog";
-import { formatVerse, loadVerses, locate, randomAyahNumber, totalAyat, verseMinutes } from "../../verse";
+import {
+  formatKhatma,
+  formatVerse,
+  icons,
+  khatmaButtons,
+  khatmaPosition,
+  loadVerses,
+  locate,
+  needsBasmalah,
+  randomAyahNumber,
+  stepAyah,
+  totalAyat,
+  verseMinutes,
+} from "../../verse";
 
 const dataFile = (name: string) => path.join(__dirname, "../../../data", name);
 
@@ -87,6 +100,76 @@ describe("verseMinutes", () => {
   it("falls back to 60 for anything unset or invalid", () => {
     for (const bad of [undefined, null, "30", -5, NaN, {}, true]) {
       assert.strictEqual(verseMinutes(bad), 60, `for ${String(bad)}`);
+    }
+  });
+});
+
+describe("khatma helpers", () => {
+  const fakeVerses = Array.from({ length: totalAyat }, (_, i) => `t${i}`);
+
+  it("khatmaPosition keeps valid positions and defaults to 1", () => {
+    for (const bad of [undefined, 0, -3, 1.5, "7", 7000, NaN]) {
+      assert.strictEqual(khatmaPosition(bad), 1);
+    }
+    for (const ok of [1, 255, 6236]) {
+      assert.strictEqual(khatmaPosition(ok), ok);
+    }
+  });
+
+  it("stepAyah wraps at both ends", () => {
+    assert.deepStrictEqual(stepAyah(6236, 1), { n: 1, wrapped: true });
+    assert.deepStrictEqual(stepAyah(1, -1), { n: 6236, wrapped: true });
+    assert.deepStrictEqual(stepAyah(10, 1), { n: 11, wrapped: false });
+  });
+
+  it("needsBasmalah is true only for ayah 1 of surahs other than 1 and 9", () => {
+    let tawbah = 0;
+    for (let n = 1; n <= totalAyat; n++) {
+      if (locate(n).surah === 9) {
+        tawbah = n;
+        break;
+      }
+    }
+    assert.strictEqual(tawbah, 1236);
+    assert.strictEqual(needsBasmalah(8), true);
+    assert.strictEqual(needsBasmalah(1), false);
+    assert.strictEqual(needsBasmalah(tawbah), false);
+    assert.strictEqual(needsBasmalah(9), false);
+  });
+
+  it("formatKhatma prefixes the Basmalah when needed", () => {
+    assert.ok(formatKhatma(8, fakeVerses, "arabic").startsWith("﴾t0﴿ ﴾t7﴿ (Al-Baqarah 2:1)"));
+    assert.strictEqual(formatKhatma(9, fakeVerses, "arabic"), formatVerse(9, fakeVerses[8], "arabic"));
+    assert.strictEqual(formatKhatma(8, fakeVerses, "english"), `t0 ${formatVerse(8, "t7", "english")}`);
+  });
+
+  it("formatKhatma has no Basmalah for the first and last ayah", () => {
+    const all = Array.from({ length: totalAyat }, (_, k) => `t${k}`);
+    assert.strictEqual(formatKhatma(1, all, "arabic"), formatVerse(1, "t0", "arabic"));
+    assert.strictEqual(formatKhatma(totalAyat, all, "arabic"), formatVerse(totalAyat, `t${totalAyat - 1}`, "arabic"));
+  });
+
+  it("khatmaButtons always shows previous, in order", () => {
+    assert.deepStrictEqual(khatmaButtons(), [icons.read, icons.previous, icons.listen, icons.later, icons.restart]);
+  });
+});
+
+describe("bundled Arabic text basmalah", () => {
+  const verses: string[] = JSON.parse(fs.readFileSync(dataFile("quran-uthmani.json"), "utf8"));
+  const norm = (t: string) => t.replace(/\u0651/g, "");
+  const basmalah = norm(verses[0]);
+
+  it("does not start any surah 2..114 with the Basmalah", () => {
+    let n = ayahCounts[0];
+    for (let surah = 2; surah <= 114; surah++) {
+      assert.ok(!norm(verses[n]).startsWith(basmalah), `surah ${surah} ayah 1 starts with the Basmalah`);
+      n += ayahCounts[surah - 1];
+    }
+  });
+
+  it("Al-Tin and Al-Qadr start with their own text", () => {
+    for (const n of [6099, 6126]) {
+      assert.ok(!/^بّ?ِّ?سْمِ/.test(verses[n - 1]), `ayah ${n} starts with the Basmalah`);
     }
   });
 });

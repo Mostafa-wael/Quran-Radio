@@ -9,7 +9,7 @@ export function activate(context: vscode.ExtensionContext) {
   const channel = vscode.window.createOutputChannel("Quran Radio");
   const log = (msg: string) => channel.appendLine(`${new Date().toISOString()} ${msg}`);
   setLog(log);
-  const verses = startVerseNotifier(context.extensionPath, log);
+  const verses = startVerseNotifier(context, log);
   context.subscriptions.push(
     channel,
     vscode.commands.registerCommand(commands.play, playStream),

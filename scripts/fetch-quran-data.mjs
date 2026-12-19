@@ -24,17 +24,19 @@ async function fetchEdition(edition) {
   });
   const texts = surahs.flatMap((s) => s.ayahs.map((a) => String(a.text).replace(/^﻿/, "")));
   // The Arabic edition glues the basmalah onto the first ayah of every surah except 1 and 9; drop it so each entry is one ayah.
-  const basmalah = texts[0];
+  // Al-Tin and Al-Qadr spell it with a shadda after the first letter, so match both spellings.
+  const basmalahs = [texts[0], texts[0][0] + "\u0651" + texts[0].slice(1)];
   let n = 0;
   surahs.forEach((s, i) => {
-    if (i > 0 && texts[n].startsWith(basmalah + " ")) {
-      texts[n] = texts[n].slice(basmalah.length + 1);
+    const match = basmalahs.find((b) => texts[n].startsWith(b + " "));
+    if (i > 0 && match) {
+      texts[n] = texts[n].slice(match.length + 1);
     }
     n += s.ayahs.length;
   });
   n = 0;
   surahs.forEach((s, i) => {
-    if (i > 0 && texts[n].startsWith(basmalah)) {
+    if (i > 0 && basmalahs.some((b) => texts[n].startsWith(b))) {
       throw new Error(`${edition}: surah ${i + 1} still starts with the basmalah`);
     }
     n += s.ayahs.length;

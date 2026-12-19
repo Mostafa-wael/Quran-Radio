@@ -75,8 +75,8 @@ describe("playback with real VLC (manual pre-release check)", function () {
     const win = vscode.window as unknown as Record<string, unknown>;
     const originalInfo = win.showInformationMessage;
     const originalRandom = Math.random;
-    // press "Listen to this verse" on the verse notification, ignore other messages
-    win.showInformationMessage = async (_msg: string, ...items: string[]) => (items.includes("Listen to this verse") ? "Listen to this verse" : undefined);
+    // press "🔊" on the verse notification, ignore other messages
+    win.showInformationMessage = async (_msg: string, ...items: string[]) => (items.includes("🔊") ? "🔊" : undefined);
     try {
       await vscode.commands.executeCommand(ids.play);
       await sleep(8000);

@@ -1,38 +1,111 @@
 import * as path from "path";
 import * as vscode from "vscode";
-import { appName, getVerseLanguage, getVerseMinutes } from "./config";
+import { appName, getVerseLanguage, getVerseMinutes, getVerseMode } from "./config";
 import { playAyah } from "./radio";
-import { formatVerse, loadVerses, randomAyahNumber } from "./verse";
+import { formatKhatma, formatVerse, icons, khatmaButtons, khatmaPosition, loadVerses, randomAyahNumber, stepAyah } from "./verse";
 
 const maxTimerMs = 2 ** 31 - 1; // setInterval fires at once beyond this
 
+const khatmaKey = "quranradio.khatmaAyah";
+
 /**
- * Shows a random verse every "verseInterval" minutes (first one after one interval), restarting when the settings change.
- * `show` is the quranradio.showVerse command.
+ * Shows a verse every "verseInterval" minutes (first one after one interval), restarting when the settings change.
+ * Random mode shows a random verse; khatma mode walks the Quran in order. `show` is the quranradio.showVerse command.
  */
-export function startVerseNotifier(extensionPath: string, log: (msg: string) => void) {
+export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: string) => void) {
   let pendingSince = 0; // when the verse notification still open was shown; 0 if none. The timer skips ticks meanwhile, so they do not stack up
   let intervalMs = 0;
+
+  // Shows a notification and runs `onChoice` with the pressed button; keeps the pendingSince guard and error handling in one place.
+  const present = (text: string, buttons: string[], onChoice: (choice: string | undefined) => unknown): void => {
+    const mine = pendingSince = Date.now();
+    vscode.window.showInformationMessage(text, ...buttons).then((choice) => {
+      pendingSince = 0;
+      return onChoice(choice);
+    }).then(undefined, (err) => {
+      if (pendingSince === mine) { // not replaced by a newer notification
+        pendingSince = 0;
+      }
+      log(`verse action failed: ${err}`);
+    });
+  };
+
+  const savePosition = async (n: number): Promise<void> => {
+    try {
+      await context.globalState.update(khatmaKey, n);
+    } catch (err) {
+      log(`could not save khatma position: ${err}`);
+    }
+  };
+
+  const loadText = (): { verses: string[]; language: "arabic" | "english" } | undefined => {
+    const language = getVerseLanguage();
+    const verses = loadVerses(path.join(context.extensionPath, "data", language === "arabic" ? "quran-uthmani.json" : "en.sahih.json"), log);
+    return verses ? { verses, language } : undefined;
+  };
+
+  const showRandom = (): void => {
+    const data = loadText();
+    if (!data) {
+      return;
+    }
+    const n = randomAyahNumber();
+    present(formatVerse(n, data.verses[n - 1], data.language), [icons.another, icons.listen, icons.off], (choice) => {
+      if (choice === icons.another) {
+        show();
+      } else if (choice === icons.listen) {
+        return playAyah(n);
+      } else if (choice === icons.off) {
+        return turnOff();
+      }
+    });
+  };
+
+  const showKhatma = (n: number): void => {
+    const data = loadText();
+    if (!data) {
+      log("khatma: verse data unavailable");
+      return;
+    }
+    present(formatKhatma(n, data.verses, data.language), khatmaButtons(), async (choice) => {
+      if (choice === icons.read) {
+        const next = stepAyah(n, 1);
+        await savePosition(next.n);
+        if (next.wrapped) {
+          vscode.window.showInformationMessage("You finished the Quran. Starting again from Al-Fatiha.");
+        }
+        showKhatma(next.n);
+      } else if (choice === icons.previous) {
+        const prev = stepAyah(n, -1);
+        await savePosition(prev.n);
+        showKhatma(prev.n);
+      } else if (choice === icons.listen) {
+        return playAyah(n);
+      } else if (choice === icons.restart) {
+        pendingSince = Date.now(); // hold the guard while the warning is open; the next showKhatma sets it again
+        let sure: string | undefined;
+        try {
+          sure = await vscode.window.showWarningMessage("Restart your khatma from Al-Fatiha?", "Restart", "Cancel");
+        } finally {
+          pendingSince = 0;
+        }
+        if (sure === "Restart") {
+          await savePosition(1);
+          showKhatma(1);
+        } else {
+          showKhatma(n);
+        }
+      }
+    });
+  };
+
   const show = (): void => {
     try {
-      const language = getVerseLanguage();
-      const verses = loadVerses(path.join(extensionPath, "data", language === "arabic" ? "quran-uthmani.json" : "en.sahih.json"), log);
-      if (!verses) {
-        return;
+      if (getVerseMode() === "khatma") {
+        showKhatma(khatmaPosition(context.globalState.get(khatmaKey)));
+      } else {
+        showRandom();
       }
-      const n = randomAyahNumber();
-      const text = formatVerse(n, verses[n - 1], language);
-      pendingSince = Date.now();
-      vscode.window.showInformationMessage(text, "Another verse", "Listen to this verse", "Turn off").then((choice) => {
-        pendingSince = 0;
-        if (choice === "Another verse") {
-          show();
-        } else if (choice === "Listen to this verse") {
-          return playAyah(n);
-        } else if (choice === "Turn off") {
-          return turnOff();
-        }
-      }).then(undefined, (err) => { pendingSince = 0; log(`verse action failed: ${err}`); });
     } catch (err) {
       pendingSince = 0;
       log(`could not show a verse: ${err}`);
