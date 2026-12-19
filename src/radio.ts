@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import { get as fetch } from "https";
 import { RecitedStation, stations, surahs, surahNumber } from "./catalog";
 import { getPlayer } from "./config";
-import { play, stop } from "./player";
+import { isPlaying, play, stop } from "./player";
 import { firstPlayable } from "./probe";
 
 let log: (msg: string) => void = () => undefined;
@@ -95,11 +95,24 @@ export async function changeRadio() {
 
 const defaultReciter = "Mashary Rashid Alafasy";
 
-/** Plays one surah (1-114) with the default reciter, for the random verse notification. */
+/**
+ * Plays one surah (1-114) with the default reciter, for the random verse notification.
+ * If something is already playing, asks first: it would be stopped and the surah starts from its beginning.
+ */
 export async function playSurah(n: number) {
   const station = stations.find((s) => s.name === defaultReciter);
   if (!station || station.kind !== "recited") {
     return;
+  }
+  if (isPlaying()) {
+    const choice = await vscode.window.showWarningMessage(
+      `Quran Radio is already playing. Listening to surah ${n} will stop it, and it will not resume where it was.`,
+      "Stop and listen",
+      "Keep playing"
+    );
+    if (choice !== "Stop and listen") {
+      return;
+    }
   }
   source = surahSource(station, n);
   await stopStream();
