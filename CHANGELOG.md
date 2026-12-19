@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
 ### Added
 
 - A random verse of the Quran appears every hour, and it works offline. Press "Listen to this verse" on it to hear that verse, "Another verse" for a different one, or "Turn off" to stop the notifications.
