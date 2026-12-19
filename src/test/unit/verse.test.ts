@@ -3,7 +3,18 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { ayahCounts } from "../../catalog";
-import { formatVerse, loadVerses, locate, randomAyahNumber, totalAyat, verseMinutes } from "../../verse";
+import {
+  formatKhatma,
+  formatVerse,
+  khatmaPosition,
+  loadVerses,
+  locate,
+  needsBasmalah,
+  randomAyahNumber,
+  stepAyah,
+  totalAyat,
+  verseMinutes,
+} from "../../verse";
 
 const dataFile = (name: string) => path.join(__dirname, "../../../data", name);
 
@@ -88,5 +99,45 @@ describe("verseMinutes", () => {
     for (const bad of [undefined, null, "30", -5, NaN, {}, true]) {
       assert.strictEqual(verseMinutes(bad), 60, `for ${String(bad)}`);
     }
+  });
+});
+
+describe("khatma helpers", () => {
+  const fakeVerses = Array.from({ length: totalAyat }, (_, i) => `t${i}`);
+
+  it("khatmaPosition keeps valid positions and defaults to 1", () => {
+    for (const bad of [undefined, 0, -3, 1.5, "7", 7000, NaN]) {
+      assert.strictEqual(khatmaPosition(bad), 1);
+    }
+    for (const ok of [1, 255, 6236]) {
+      assert.strictEqual(khatmaPosition(ok), ok);
+    }
+  });
+
+  it("stepAyah clamps back and wraps forward", () => {
+    assert.deepStrictEqual(stepAyah(6236, 1), { n: 1, wrapped: true });
+    assert.deepStrictEqual(stepAyah(1, -1), { n: 1, wrapped: false });
+    assert.deepStrictEqual(stepAyah(10, 1), { n: 11, wrapped: false });
+  });
+
+  it("needsBasmalah is true only for ayah 1 of surahs other than 1 and 9", () => {
+    let tawbah = 0;
+    for (let n = 1; n <= totalAyat; n++) {
+      if (locate(n).surah === 9) {
+        tawbah = n;
+        break;
+      }
+    }
+    assert.strictEqual(tawbah, 1236);
+    assert.strictEqual(needsBasmalah(8), true);
+    assert.strictEqual(needsBasmalah(1), false);
+    assert.strictEqual(needsBasmalah(tawbah), false);
+    assert.strictEqual(needsBasmalah(9), false);
+  });
+
+  it("formatKhatma prefixes the Basmalah when needed", () => {
+    assert.ok(formatKhatma(8, fakeVerses, "arabic").startsWith("﴾t0﴿ ﴾t7﴿ (Al-Baqarah 2:1)"));
+    assert.strictEqual(formatKhatma(9, fakeVerses, "arabic"), formatVerse(9, fakeVerses[8], "arabic"));
+    assert.strictEqual(formatKhatma(8, fakeVerses, "english"), `t0 ${formatVerse(8, "t7", "english")}`);
   });
 });

@@ -52,3 +52,31 @@ export function formatVerse(n: number, text: string, language: "arabic" | "engli
   const ref = `(${surahs[surah - 1]} ${surah}:${ayah})`;
   return language === "arabic" ? `﴾${text}﴿ ${ref}` : `${text} ${ref}`;
 }
+
+/** Saved khatma position: the raw setting if it is an integer in 1..6236, else 1. */
+export function khatmaPosition(raw: unknown): number {
+  return typeof raw === "number" && Number.isInteger(raw) && raw >= 1 && raw <= totalAyat ? raw : 1;
+}
+
+/** Next or previous ayah: clamps at 1 going back, wraps to 1 after 6236 going forward. */
+export function stepAyah(n: number, delta: 1 | -1): { n: number; wrapped: boolean } {
+  if (delta === 1) {
+    return n >= totalAyat ? { n: 1, wrapped: true } : { n: n + 1, wrapped: false };
+  }
+  return { n: Math.max(1, n - 1), wrapped: false };
+}
+
+/** True for ayah 1 of every surah except Al-Fatihah (where it is the ayah) and At-Tawbah (which has none). */
+export function needsBasmalah(n: number): boolean {
+  const { surah, ayah } = locate(n);
+  return ayah === 1 && surah !== 1 && surah !== 9;
+}
+
+/** The khatma ayah as formatVerse, preceded by the Basmalah (wrapped the same way, no reference) when it opens a surah. */
+export function formatKhatma(n: number, verses: string[], language: "arabic" | "english"): string {
+  const text = formatVerse(n, verses[n - 1], language);
+  if (!needsBasmalah(n)) {
+    return text;
+  }
+  return `${language === "arabic" ? `﴾${verses[0]}﴿` : verses[0]} ${text}`;
+}
