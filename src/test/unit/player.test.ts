@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { spawn, ChildProcess } from "child_process";
+import { spawn, execSync, ChildProcess } from "child_process";
 import { once } from "events";
 import * as path from "path";
 import { findPlayer, resolvePlayer, players, play, stop, isPlaying, getState, onStateChange, PlayState } from "../../player";
@@ -148,6 +148,42 @@ describe("player", () => {
     await once(first, "exit");
     assert.ok(isPlaying());
     assert.ok(!firstExited);
+  });
+});
+
+describe("overlay (a verse over the radio)", function () {
+  if (process.platform === "win32") {
+    return; // SIGSTOP does not exist there, play falls back to replacing
+  }
+  const stat = (p: ChildProcess) => execSync(`ps -o stat= -p ${p.pid}`).toString().trim();
+  afterEach(() => stop());
+
+  it("pauses what was playing and resumes it when the overlay ends", async () => {
+    const radio = play(node, [sleeper], noop);
+    let ended = false;
+    const overlay = play(node, [finishes], { onError: () => undefined, onEnd: () => { ended = true; } }, true);
+    assert.ok(stat(radio).startsWith("T"), "radio should be paused");
+    await once(overlay, "exit");
+    assert.ok(ended);
+    assert.ok(!stat(radio).startsWith("T"), "radio should be running again");
+    assert.ok(isPlaying());
+  });
+
+  it("stop ends both the overlay and the paused radio", async () => {
+    const radio = play(node, [sleeper], noop);
+    const overlay = play(node, [sleeper], noop, true);
+    stop();
+    await Promise.all([once(radio, "exit"), once(overlay, "exit")]);
+    assert.ok(!isPlaying());
+  });
+
+  it("a second overlay replaces the first and still resumes the radio", async () => {
+    const radio = play(node, [sleeper], noop);
+    const first = play(node, [sleeper], noop, true);
+    const second = play(node, [finishes], noop, true);
+    await once(first, "exit");
+    await once(second, "exit");
+    assert.ok(!stat(radio).startsWith("T"));
   });
 });
 

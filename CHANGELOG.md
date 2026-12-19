@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A random verse of the Quran appears every hour, and it works offline. Press "Listen to this verse" on it to hear that verse, "Another verse" for a different one, or "Turn off" to stop the notifications.
 - Settings for the verse: "quranradio.verseInterval" sets the minutes between verses (0 turns them off), and "quranradio.verseLanguage" switches between Arabic and English.
 - The command "Quran Radio: Show a random verse" shows one right away.
+- "Listen to this verse" pauses what is playing and resumes it afterwards. Where playback cannot be paused, you are asked before it is stopped.
 
 ### Changed
 

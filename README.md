@@ -101,5 +101,8 @@ https://user-images.githubusercontent.com/56788883/188315090-716ea2e0-0e95-4324-
 
 ## Credits
 
+The MIT license covers the extension's code. The Quran data it bundles keeps the terms below, also listed in [data/NOTICE](data/NOTICE).
+
+
 - The Arabic text of the Quran is from [Tanzil](https://tanzil.net), used verbatim under [Tanzil's terms](https://tanzil.net/docs/text_license).
 - The English translation is Saheeh International, from [Tanzil](https://tanzil.net/trans/en.sahih), used for non-commercial purposes.
