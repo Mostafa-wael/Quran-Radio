@@ -87,6 +87,24 @@ describe("extension (running in VS Code)", () => {
     await config.update("verseInterval", 0, vscode.ConfigurationTarget.Global);
   });
 
+  it("showVerse in khatma mode shows the saved ayah and settings are restored", async () => {
+    const config = vscode.workspace.getConfiguration("quranradio");
+    const keys = ["verseMode", "verseLanguage"];
+    const previous = keys.map((k) => config.inspect(k)?.globalValue);
+    const s = stubWindow([]);
+    restore = async () => {
+      s.restore();
+      for (let i = 0; i < keys.length; i++) {
+        await config.update(keys[i], previous[i], vscode.ConfigurationTarget.Global);
+      }
+    };
+    await config.update("verseMode", "khatma", vscode.ConfigurationTarget.Global);
+    await config.update("verseLanguage", "english", vscode.ConfigurationTarget.Global);
+    await vscode.commands.executeCommand(ids.showVerse);
+    assert.strictEqual(s.shown.length, 1);
+    assert.ok(/\(.+ \d+:\d+\)$/.test(s.shown[0]), `unexpected khatma verse: ${s.shown[0]}`);
+  });
+
   it("reminder follows the reminderInterval setting without a restart", async () => {
     const config = vscode.workspace.getConfiguration("quranradio");
     const previous = config.inspect("reminderInterval")?.globalValue;
