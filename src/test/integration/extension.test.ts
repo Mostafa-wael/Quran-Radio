@@ -69,6 +69,24 @@ describe("extension (running in VS Code)", () => {
     assert.ok(s.shown.some((m) => /VLC|internet/.test(m)), `unexpected messages: ${JSON.stringify(s.shown)}`);
   });
 
+  it("showVerse shows a verse with its actions, and the verse settings can change", async () => {
+    const config = vscode.workspace.getConfiguration("quranradio");
+    const previous = ["verseInterval", "verseTranslation"].map((k) => config.inspect(k)?.globalValue);
+    const s = stubWindow([]);
+    restore = async () => {
+      s.restore();
+      await config.update("verseInterval", previous[0], vscode.ConfigurationTarget.Global);
+      await config.update("verseTranslation", previous[1], vscode.ConfigurationTarget.Global);
+    };
+    await config.update("verseTranslation", "en.sahih", vscode.ConfigurationTarget.Global);
+    await config.update("verseInterval", 5, vscode.ConfigurationTarget.Global);
+    await vscode.commands.executeCommand(ids.showVerse);
+    assert.strictEqual(s.shown.length, 1);
+    assert.ok(/﴾.+﴿ \(.+ \d+:\d+\)\n.+/.test(s.shown[0]), `unexpected verse: ${s.shown[0]}`);
+    await config.update("verseTranslation", "none", vscode.ConfigurationTarget.Global);
+    await config.update("verseInterval", 0, vscode.ConfigurationTarget.Global);
+  });
+
   it("reminder follows the reminderInterval setting without a restart", async () => {
     const config = vscode.workspace.getConfiguration("quranradio");
     const previous = config.inspect("reminderInterval")?.globalValue;

@@ -19,3 +19,15 @@ export function getPlayer() {
 export function getReminderHours(): number {
   return Number(settings().get("reminderInterval")) || 0;
 }
+
+/** Random verse interval in minutes; 0 means off, unset or invalid means the default of 60. */
+export function getVerseMinutes(): number {
+  const v = settings().get("verseInterval");
+  return typeof v === "number" && v >= 0 ? v : 60;
+}
+
+/** Translation edition shown under a verse: "none" or a data file name such as "en.sahih". */
+export function getVerseTranslation(): string {
+  const v = settings().get<string>("verseTranslation");
+  return v === "en.sahih" ? v : "none";
+}

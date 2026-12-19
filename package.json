@@ -28,7 +28,8 @@
     "onStartupFinished",
     "onCommand:quranradio.play",
     "onCommand:quranradio.stop",
-    "onCommand:quranradio.changeRadio"
+    "onCommand:quranradio.changeRadio",
+    "onCommand:quranradio.showVerse"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -44,6 +45,10 @@
       {
         "command": "quranradio.changeRadio",
         "title": "Quran Radio - changeRadio"
+      },
+      {
+        "command": "quranradio.showVerse",
+        "title": "Quran Radio: Show a random verse"
       }
     ],
     "configuration": {
@@ -74,6 +79,25 @@
         "quranradio.reminderInterval": {
           "description": "interval(hour) to remind you of listening to Quran",
           "type": "number"
+        },
+        "quranradio.verseInterval": {
+          "description": "Minutes between random Quran verse notifications. 0 turns them off.",
+          "type": "number",
+          "minimum": 0,
+          "default": 60
+        },
+        "quranradio.verseTranslation": {
+          "description": "Translation shown under each random verse.",
+          "type": "string",
+          "enum": [
+            "none",
+            "en.sahih"
+          ],
+          "enumDescriptions": [
+            "Arabic only",
+            "English, Saheeh International"
+          ],
+          "default": "none"
         }
       }
     }

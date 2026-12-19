@@ -3,4 +3,5 @@ export const commands = {
   play: "quranradio.play",
   stop: "quranradio.stop",
   changeRadio: "quranradio.changeRadio",
+  showVerse: "quranradio.showVerse",
 } as const;
