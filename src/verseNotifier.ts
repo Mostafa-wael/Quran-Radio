@@ -135,10 +135,16 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
     if (choice !== switchLabel) {
       return;
     }
-    const cfg = vscode.workspace.getConfiguration(appName);
-    await cfg.update("verseMode", "khatma", vscode.ConfigurationTarget.Global);
-    if (cfg.inspect("verseMode")?.workspaceValue !== undefined) {
-      await cfg.update("verseMode", "khatma", vscode.ConfigurationTarget.Workspace);
+    try {
+      const cfg = vscode.workspace.getConfiguration(appName);
+      await cfg.update("verseMode", "khatma", vscode.ConfigurationTarget.Global);
+      if (cfg.inspect("verseMode")?.workspaceValue !== undefined) {
+        await cfg.update("verseMode", "khatma", vscode.ConfigurationTarget.Workspace);
+      }
+    } catch (err) {
+      log(`could not switch to khatma: ${err}`);
+      vscode.window.showWarningMessage("Could not change Verse Mode. Set it in the Quran Radio settings.");
+      return;
     }
     showKhatma(khatmaPosition(context.globalState.get(khatmaKey)));
   };

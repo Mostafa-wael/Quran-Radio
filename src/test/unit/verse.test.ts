@@ -170,6 +170,13 @@ describe("random mode", () => {
       assert.ok(t.includes(word), word);
     }
     assert.ok(!t.includes("\u2014"));
+  });
+
+  it("khatmaIntro with the interval at 0 names the command, not 0 minutes", () => {
+    const t = khatmaIntro(0);
+    assert.ok(!t.includes("0 minutes"));
+    assert.ok(t.includes("Quran Radio: Show a verse") && t.includes("Verse Interval"));
+    assert.ok(!t.includes("\u2014"));
     assert.ok(t.split(/\s+/).length < 90);
   });
 });

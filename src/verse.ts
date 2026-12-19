@@ -91,9 +91,12 @@ export function randomButtons(): string[] {
 /** Text of the popup that explains khatma mode, shown before switching to it. */
 export function khatmaIntro(minutes: number): string {
   const every = minutes === 1 ? "1 minute" : `${minutes} minutes`;
+  const timing = minutes > 0
+    ? `You get one ayah every ${every}. `
+    : 'You get one ayah whenever you run "Quran Radio: Show a verse", or set "Verse Interval" above 0 for timed verses. ';
   return "Khatma means reading the whole Quran through. "
     + "Verses come in order from Al-Fatiha instead of at random. "
-    + `You get one ayah every ${every}. `
+    + timing
     + "The Basmalah is shown at the start of each surah. "
     + "The buttons let you mark an ayah as read, go back or forward, listen, or restart. "
     + "Your place is saved. "
