@@ -3,7 +3,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { ayahCounts } from "../../catalog";
-import { formatVerse, loadVerses, locate, randomAyahNumber, totalAyat } from "../../verse";
+import { formatVerse, loadVerses, locate, randomAyahNumber, totalAyat, verseMinutes } from "../../verse";
 
 const dataFile = (name: string) => path.join(__dirname, "../../../data", name);
 
@@ -75,5 +75,18 @@ describe("loadVerses", () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
     assert.strictEqual(logged.length, 3);
+  });
+});
+
+describe("verseMinutes", () => {
+  it("keeps 0 (off) and positive numbers, including fractions", () => {
+    assert.strictEqual(verseMinutes(0), 0);
+    assert.strictEqual(verseMinutes(15), 15);
+    assert.strictEqual(verseMinutes(0.5), 0.5);
+  });
+  it("falls back to 60 for anything unset or invalid", () => {
+    for (const bad of [undefined, null, "30", -5, NaN, {}, true]) {
+      assert.strictEqual(verseMinutes(bad), 60, `for ${String(bad)}`);
+    }
   });
 });

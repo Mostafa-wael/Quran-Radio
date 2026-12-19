@@ -56,7 +56,7 @@ Open the Command Palette and type **Quran Radio**.
 
 ## Random verse
 
-A random verse appears as a notification every hour, starting an hour after VS Code opens. It has three buttons:
+A random verse appears as a notification every hour, starting an hour after VS Code opens. To see one now, run **Quran Radio: Show a random verse**. The notification has three buttons:
 
 - Another verse shows a different one.
 - Listen to this verse plays it, recited by Mashary Rashid Alafasy. If audio is already playing, you are asked before it is replaced.
@@ -90,6 +90,10 @@ Check your connection and press play again.
 ### "Isn't available right now"
 
 The audio server has no file for that surah. Pick another surah or reciter with **Quran Radio: Change radio or reciter**.
+
+### "Listen to this verse" does nothing or says it is not available
+
+The verse audio comes from one server and has no backup. Check your connection and try again later. If a radio was playing, it carries on from where it was.
 
 ### No verse appears
 

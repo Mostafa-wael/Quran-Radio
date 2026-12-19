@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { resolvePlayer } from "./player";
+import { verseMinutes } from "./verse";
 
 export const appName = "quranradio";
 
@@ -22,8 +23,7 @@ export function getReminderHours(): number {
 
 /** Random verse interval in minutes; 0 means off, unset or invalid means the default of 60. */
 export function getVerseMinutes(): number {
-  const v = settings().get("verseInterval");
-  return typeof v === "number" && v >= 0 ? v : 60;
+  return verseMinutes(settings().get("verseInterval"));
 }
 
 /** Language of the verse, "arabic" unless set to "english". */
