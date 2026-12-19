@@ -1,6 +1,6 @@
-# Quran Radio (vscode-extension)
+# Quran Radio
 
-A simple vs code extension to listen to Quran recitation.
+Listen to Quran radio and recitations without leaving VS Code, and get a random verse every hour.
 
 
 ![logo](logo.png)
@@ -15,35 +15,91 @@ A simple vs code extension to listen to Quran recitation.
 
 </div>
 
-## Dependencies
-- Install **vlc** as it is required for playing the audio.
-  - Linux: `snap install vlc` or `sudo apt install vlc`
-  - Windows: [Follow This link](https://www.videolan.org/vlc/download-windows.html)
-- **mpv**, **ffplay** and **mpg123** work too, and the first one found is used. To pick one, set `quranradio.player` to `vlc`, `mpv`, `ffplay` or `mpg123`, and set `quranradio.playerPath` if it is not found automatically.
+## Features
+
+- Play live Quran radio stations, or pick a reciter and a surah.
+- Start and stop from the Quran Radio button in the status bar.
+- Get a random verse as a notification every hour, in Arabic or English. It works offline.
+- Turn on an optional reminder to listen to the Quran.
+
+## Requirements
+
+You need a media player on your computer. The extension uses the first one it finds.
+
+| Player | Install |
+| ------ | ------- |
+| VLC (recommended) | Linux: `sudo apt install vlc` or `snap install vlc`. Windows: [download VLC](https://www.videolan.org/vlc/download-windows.html). macOS: [download VLC](https://www.videolan.org/vlc/download-macosx.html). |
+| mpv, ffplay or mpg123 | Install with your package manager. |
+
+You also need an internet connection to play audio. The random verse works offline.
+
+## Install
+
+Install **Quran Radio** from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=MostafaWael.quranradio), or search for it in the Extensions view.
+
+## Quick start
+
+1. Click **Quran Radio** in the status bar to start the default radio.
+2. Click it again to stop.
+3. To choose another radio or a reciter and surah, open the Command Palette (<kbd>F1</kbd> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>) and run **Quran Radio: Change radio or reciter**.
+
+## Commands
+
+Open the Command Palette and type **Quran Radio**.
+
+| Command | What it does |
+| ------- | ------------ |
+| **Quran Radio: Play** | Plays the current radio or surah. |
+| **Quran Radio: Stop** | Stops playback. |
+| **Quran Radio: Change radio or reciter** | Lets you pick a live radio, or a reciter and a surah. |
+| **Quran Radio: Show a random verse** | Shows a random verse now. |
+
+## Random verse
+
+A random verse appears as a notification every hour, starting an hour after VS Code opens. It has three buttons:
+
+- Another verse shows a different one.
+- Listen to this verse plays it, recited by Mashary Rashid Alafasy. If audio is already playing, you are asked before it is replaced.
+- Turn off stops the notifications. You can turn them back on in the settings.
+
+## Settings
+
+Open **Settings** (<kbd>Ctrl</kbd> + <kbd>,</kbd>) and search for `quranradio`.
+
+| Setting | Default | What it does |
+| ------- | ------- | ------------ |
+| `quranradio.verseInterval` | `60` | Minutes between random verses. `0` turns them off. |
+| `quranradio.verseLanguage` | `arabic` | Language of the random verse: `arabic` or `english`. |
+| `quranradio.reminderInterval` | not set | Hours between reminders to listen to the Quran. Leave it empty for no reminder. |
+| `quranradio.player` | `auto` | Which player to use: `auto`, `vlc`, `mpv`, `ffplay` or `mpg123`. `auto` picks the first one installed. |
+| `quranradio.playerPath` | empty | Full path to the player, if it is not found automatically. |
+| `quranradio.vlc_path` | empty | Older setting for the VLC path. It still works. Prefer `playerPath`. |
+
+The two path settings can only be set in your user settings, not in a workspace, so a project cannot choose which program runs.
+
+## Troubleshooting
+
+### "No supported media player found"
+
+Install VLC, mpv, ffplay or mpg123 (see [Requirements](#requirements)). If it is installed somewhere unusual, set `quranradio.playerPath` to its full path.
+
+### "Can't play, no internet connection"
+
+Check your connection and press play again.
+
+### "Isn't available right now"
+
+The audio server has no file for that surah. Pick another surah or reciter with **Quran Radio: Change radio or reciter**.
+
+### No verse appears
+
+Check that `quranradio.verseInterval` is not `0`, then run **Quran Radio: Show a random verse**. Errors are logged under **View > Output**, in the **Quran Radio** channel.
+
 ## Demo
 
 https://user-images.githubusercontent.com/56788883/188315090-716ea2e0-0e95-4324-afb8-d69203cab50a.mp4
 
-## How to install?
-- Follow this [link](https://marketplace.visualstudio.com/items?itemName=MostafaWael.quranradio)
-
-## How to use?
-#### UI
-- You can play and stop the radio from the **Quran Radio** button in the status bar.
-#### Commands
-- press <kbd>F1</kbd> **OR** <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>p</kbd> to open the command palette.
-- Type **Quran Radio** and select the command you want to run.
-  - play: play the radio.
-  - stop: stop the radio.
-  - changeRadio: change the radio station from a dropdown menu.
-
-#### Random verse
-- A random verse of the Quran appears as a notification every hour, and it works offline. The first one shows an hour after VS Code starts.
-- The buttons on the notification are **Another verse**, **Listen to this verse** (plays just that verse with Mashary Rashid Alafasy) and **Turn off**.
-- To change how often it appears, set `quranradio.verseInterval` (in minutes). Set it to `0` to turn it off.
-- To read the verse in English instead of Arabic, set `quranradio.verseLanguage` to `english`. The default is `arabic`.
-- The command **Quran Radio: Show a random verse** shows one right away.
-
 ## Credits
+
 - The Arabic text of the Quran is from [Tanzil](https://tanzil.net), used verbatim under [Tanzil's terms](https://tanzil.net/docs/text_license).
 - The English translation is Saheeh International, from [Tanzil](https://tanzil.net/trans/en.sahih), used for non-commercial purposes.

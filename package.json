@@ -1,7 +1,7 @@
 {
   "name": "quranradio",
   "displayName": "Quran Radio",
-  "description": "A simple vs code extension to listen to Quran recitation",
+  "description": "Listen to Quran radio and recitations in VS Code, and get a random verse every hour.",
   "keywords": [
     "quranradio",
     " quran",
@@ -36,15 +36,15 @@
     "commands": [
       {
         "command": "quranradio.play",
-        "title": "Quran Radio - play"
+        "title": "Quran Radio: Play"
       },
       {
         "command": "quranradio.stop",
-        "title": "Quran Radio - stop"
+        "title": "Quran Radio: Stop"
       },
       {
         "command": "quranradio.changeRadio",
-        "title": "Quran Radio - changeRadio"
+        "title": "Quran Radio: Change radio or reciter"
       },
       {
         "command": "quranradio.showVerse",
@@ -55,8 +55,15 @@
       "title": "Quran Radio",
       "properties": {
         "quranradio.player": {
-          "description": "Media player used to play the audio. \"auto\" uses the player at \"playerPath\" (recognized by its file name) or \"vlc_path\" if set, otherwise the first installed of VLC, mpv, ffplay and mpg123.",
+          "description": "Media player that plays the audio. Leave on auto to use the first one installed: VLC, mpv, ffplay or mpg123.",
           "type": "string",
+          "enumDescriptions": [
+            "Use the first one found",
+            "VLC",
+            "mpv",
+            "ffplay",
+            "mpg123"
+          ],
           "enum": [
             "auto",
             "vlc",
@@ -67,35 +74,35 @@
           "default": "auto"
         },
         "quranradio.playerPath": {
-          "description": "Path to the executable of the selected player. Leave empty to find it automatically.",
+          "description": "Full path to the player program, for example /usr/bin/vlc. Leave empty to find it automatically.",
           "type": "string",
           "scope": "machine"
         },
         "quranradio.vlc_path": {
-          "description": "VLC executable path. Used when the player is VLC and \"playerPath\" is empty.",
+          "description": "Older setting for the VLC path. It still works, but use Player Path instead.",
           "type": "string",
           "scope": "machine"
         },
         "quranradio.reminderInterval": {
-          "description": "interval(hour) to remind you of listening to Quran",
+          "description": "Hours between reminders to listen to the Quran. Leave empty for no reminder.",
           "type": "number"
         },
         "quranradio.verseInterval": {
-          "description": "Minutes between random Quran verse notifications. 0 turns them off.",
+          "description": "Minutes between random verse notifications. Set to 0 to turn them off.",
           "type": "number",
           "minimum": 0,
           "default": 60
         },
         "quranradio.verseLanguage": {
-          "description": "Language of the random verse.",
+          "description": "Language of the random verse notification.",
           "type": "string",
           "enum": [
             "arabic",
             "english"
           ],
           "enumDescriptions": [
-            "Arabic",
-            "English, Saheeh International"
+            "Arabic text",
+            "English translation (Saheeh International)"
           ],
           "default": "arabic"
         }
