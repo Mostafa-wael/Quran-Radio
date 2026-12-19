@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Stop now ends VLC even when the system refuses the signal, as snap VLC can when VS Code was started from the file manager. Before, the log showed "kill EACCES" and the audio kept playing.
 - The Basmalah was glued to the first ayah of Al-Tin and Al-Qadr in the verse notification.
 
 ## [1.2.0] - 2026-12-19

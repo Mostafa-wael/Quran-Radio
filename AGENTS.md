@@ -67,6 +67,7 @@ Add an entry to the `players` table in `src/player.ts` (binaries, known paths pe
 
 - Snap VLC may refuse signals from a process confined by AppArmor (`EACCES` on kill). Run the suite unconfined:
   `systemd-run --user --wait --pipe --quiet --working-directory="$PWD" -E PATH -E HOME -E DISPLAY -E WAYLAND_DISPLAY -E XDG_RUNTIME_DIR -E DBUS_SESSION_BUS_ADDRESS npm run test:e2e`
+- When the system refuses the kill signal (`EACCES`), the stop path falls back to `systemd-run --user kill` on Linux (`fallbackKillCommand` in `src/player.ts`).
 - Players that are not installed are skipped. Use `pgrep -ax <player>` (not `-af`) to check for leftover processes.
 
 ## CI notes

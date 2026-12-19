@@ -2,7 +2,7 @@ import * as assert from "assert";
 import { spawn, execSync, ChildProcess } from "child_process";
 import { once } from "events";
 import * as path from "path";
-import { findPlayer, resolvePlayer, players, play, stop, isPlaying, getState, onStateChange, PlayState } from "../../player";
+import { fallbackKillCommand, findPlayer, resolvePlayer, players, play, stop, isPlaying, getState, onStateChange, PlayState } from "../../player";
 
 const sleeper = path.join(__dirname, "fixtures", "sleeper.js");
 const finishes = path.join(__dirname, "fixtures", "finishes.js");
@@ -236,5 +236,21 @@ describe("player state", () => {
     const lines: string[] = [];
     await new Promise<void>((resolve) => play(node, [finishes], { onError: () => undefined, onExit: resolve, log: (m) => lines.push(m) }));
     assert.deepStrictEqual(lines, ["player exit (code 0, signal null)"]);
+  });
+});
+
+describe("fallbackKillCommand", () => {
+  it("asks systemd-run to send the signal, without a shell", () => {
+    assert.deepStrictEqual(fallbackKillCommand(1234, "TERM"), {
+      command: "systemd-run",
+      args: ["--user", "--quiet", "--collect", "kill", "-TERM", "1234"],
+    });
+    assert.deepStrictEqual(fallbackKillCommand(7, "CONT").args.slice(-2), ["-CONT", "7"]);
+  });
+
+  it("rejects pids that are not positive integers", () => {
+    for (const pid of [0, -1, 1.5, NaN, Infinity]) {
+      assert.throws(() => fallbackKillCommand(pid, "TERM"));
+    }
   });
 });
