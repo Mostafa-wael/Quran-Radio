@@ -56,19 +56,21 @@ Open the Command Palette and type **Quran Radio**.
 
 ## Verses
 
-A verse appears as a notification every hour, starting an hour after VS Code opens. To see one now, run **Quran Radio: Show a verse**. The `quranradio.verseMode` setting picks how the verse is chosen.
+A verse appears as a notification every hour, starting an hour after VS Code opens. To see one now, run **Quran Radio: Show a verse**. The `quranradio.verseMode` setting picks how the verse is chosen. To turn verses off, set `quranradio.verseInterval` to 0.
 
-VS Code does not show tooltips on notification buttons, so the buttons are single icons:
+VS Code does not show hover text on notification buttons, so the buttons are single icons and this table is the reference:
 
 | Button | Mode | What it does |
 | ------ | ---- | ------------ |
 | ↻ | random | Shows another verse. |
 | 🔊 | both | Plays this verse, recited by Mashary Rashid Alafasy. If audio is already playing, it is paused and resumes afterwards. If it cannot be paused (Windows, or a confined snap VLC), you are asked first, because it would be stopped for good. |
-| 🔕 | random | Turns the verses off. You can turn them back on in the settings. |
-| ✓ | khatma | Marks this ayah as read and shows the next one. |
+| 📖 | random | Opens a popup that explains khatma mode (reading the whole Quran in order). Press "Switch to khatma" in it to switch and see your saved ayah at once; close it to change nothing. |
+| ✓ | khatma | Done reading: marks this ayah as read and closes the notification. The next ayah comes at the next interval. |
 | ◀ | khatma | Goes back to the previous ayah. On the first ayah it jumps to the last ayah of the Quran. |
-| ⏳ | khatma | Remind me later. The same ayah comes back at the next interval. |
+| ▶ | khatma | Skips ahead to the next ayah and shows it now. Your saved position moves with it. After the last ayah it jumps to the first and shows "You finished the Quran". |
 | ↺ | khatma | Restarts from Al-Fatiha, after you confirm. |
+
+Closing the notification with its X leaves your position unchanged, so the same ayah comes back at the next interval.
 
 ### Random mode
 
@@ -76,7 +78,7 @@ The default. Each notification shows a random verse.
 
 ### Khatma mode
 
-Set `quranradio.verseMode` to `khatma` to read the whole Quran in order, one ayah at a time, starting from Al-Fatiha. The Basmalah is shown before the first ayah of each surah, except Al-Fatiha and At-Tawbah. After the last ayah, ✓ shows "You finished the Quran" and starts again from the beginning.
+Set `quranradio.verseMode` to `khatma` to read the whole Quran in order, one ayah at a time, starting from Al-Fatiha. The Basmalah is shown before the first ayah of each surah, except Al-Fatiha and At-Tawbah. After the last ayah, ✓ or ▶ shows "You finished the Quran" and starts again from the beginning.
 
 Your position is saved for your user, so it carries over between sessions and VS Code windows.
 
