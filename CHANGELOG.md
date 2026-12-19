@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- A ▾ button next to the status bar play button opens "Change radio or reciter". The play button's tooltip now names the current radio or recitation.
 - The random verse notification has a 📖 button. It opens a popup that explains khatma mode and offers "Switch to khatma", which sets "quranradio.verseMode" to "khatma" and shows your saved ayah.
 - Khatma mode: set "quranradio.verseMode" to "khatma" to read the Quran in order, one ayah at a time, from Al-Fatiha. Your position is saved between sessions and windows.
 - The khatma notification has buttons to mark the ayah as read, go to the previous or next one, listen to it, and restart from Al-Fatiha (after you confirm).

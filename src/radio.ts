@@ -11,6 +11,14 @@ export function setLog(fn: (msg: string) => void) {
 }
 
 // What play() plays. Live radios stream without a check; recorded surahs are checked first.
+const sourceChanged = new vscode.EventEmitter<void>();
+/** Fires when the user picks another radio or reciter. */
+export const onSourceChange = sourceChanged.event;
+/** Name of the station or recitation Play will start. */
+export function currentSourceName(): string {
+  return source.name;
+}
+
 let source = { name: "Amazing short Recitations", live: true, urls: ["https://qurango.net/radio/tarateel"] };
 
 const surahSource = (station: RecitedStation, n: number) => ({
@@ -94,6 +102,7 @@ export async function changeRadio() {
     }
     source = surahSource(station, n);
   }
+  sourceChanged.fire();
   vscode.window.showInformationMessage("Current radio is: " + station.name);
   await stopStream();
   await playStream();

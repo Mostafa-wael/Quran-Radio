@@ -18,7 +18,8 @@ Listen to Quran radio and recitations without leaving VS Code, and get a verse e
 ## Features
 
 - Play live Quran radio stations, or pick a reciter and a surah.
-- Start and stop from the Quran Radio button in the status bar.
+- Start and stop from the Quran Radio button in the status bar. Its tooltip shows what is playing.
+- Change the radio or reciter from the ▾ button next to it.
 - Get a verse as a notification every hour, in Arabic or English, either random or in order to read the whole Quran (khatma). It works offline.
 - Turn on an optional reminder to listen to the Quran.
 
@@ -40,8 +41,8 @@ Install **Quran Radio** from the [Visual Studio Marketplace](https://marketplace
 ## Quick start
 
 1. Click **Quran Radio** in the status bar to start the default radio.
-2. Click it again to stop.
-3. To choose another radio or a reciter and surah, open the Command Palette (<kbd>F1</kbd> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>) and run **Quran Radio: Change radio or reciter**.
+2. Click it again to stop. Hover over it to see what is playing.
+3. To choose another radio or a reciter and surah, click the ▾ button next to it, or open the Command Palette (<kbd>F1</kbd> or <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>) and run **Quran Radio: Change radio or reciter**.
 
 ## Commands
 
