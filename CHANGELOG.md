@@ -15,7 +15,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The command "Quran Radio: Show a random verse" is now "Quran Radio: Show a verse", because it follows the verse mode.
 - The buttons on the random verse notification are now icons: another verse, listen to this verse, and turn the verses off. The README explains each one.
+
+### Fixed
+
+- The Basmalah was glued to the first ayah of Al-Tin and Al-Qadr in the verse notification.
 
 ## [1.2.0] - 2026-12-19
 

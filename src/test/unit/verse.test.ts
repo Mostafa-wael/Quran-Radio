@@ -6,6 +6,8 @@ import { ayahCounts } from "../../catalog";
 import {
   formatKhatma,
   formatVerse,
+  icons,
+  khatmaButtons,
   khatmaPosition,
   loadVerses,
   locate,
@@ -139,5 +141,36 @@ describe("khatma helpers", () => {
     assert.ok(formatKhatma(8, fakeVerses, "arabic").startsWith("﴾t0﴿ ﴾t7﴿ (Al-Baqarah 2:1)"));
     assert.strictEqual(formatKhatma(9, fakeVerses, "arabic"), formatVerse(9, fakeVerses[8], "arabic"));
     assert.strictEqual(formatKhatma(8, fakeVerses, "english"), `t0 ${formatVerse(8, "t7", "english")}`);
+  });
+
+  it("formatKhatma has no Basmalah for the first and last ayah", () => {
+    const all = Array.from({ length: totalAyat }, (_, k) => `t${k}`);
+    assert.strictEqual(formatKhatma(1, all, "arabic"), formatVerse(1, "t0", "arabic"));
+    assert.strictEqual(formatKhatma(totalAyat, all, "arabic"), formatVerse(totalAyat, `t${totalAyat - 1}`, "arabic"));
+  });
+
+  it("khatmaButtons hides previous on the first ayah and keeps the order", () => {
+    assert.deepStrictEqual(khatmaButtons(1), [icons.read, icons.listen, icons.later, icons.restart]);
+    assert.deepStrictEqual(khatmaButtons(2), [icons.read, icons.previous, icons.listen, icons.later, icons.restart]);
+  });
+});
+
+describe("bundled Arabic text basmalah", () => {
+  const verses: string[] = JSON.parse(fs.readFileSync(dataFile("quran-uthmani.json"), "utf8"));
+  const norm = (t: string) => t.replace(/\u0651/g, "");
+  const basmalah = norm(verses[0]);
+
+  it("does not start any surah 2..114 with the Basmalah", () => {
+    let n = ayahCounts[0];
+    for (let surah = 2; surah <= 114; surah++) {
+      assert.ok(!norm(verses[n]).startsWith(basmalah), `surah ${surah} ayah 1 starts with the Basmalah`);
+      n += ayahCounts[surah - 1];
+    }
+  });
+
+  it("Al-Tin and Al-Qadr start with their own text", () => {
+    for (const n of [6099, 6126]) {
+      assert.ok(!/^بّ?ِّ?سْمِ/.test(verses[n - 1]), `ayah ${n} starts with the Basmalah`);
+    }
   });
 });

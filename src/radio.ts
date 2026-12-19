@@ -102,7 +102,7 @@ export async function changeRadio() {
 const defaultReciter = "Mashary Rashid Alafasy";
 
 /**
- * Plays one ayah (1-6236, its number in the whole Quran) with the default reciter, for the random verse notification.
+ * Plays one ayah (1-6236, its number in the whole Quran) with the default reciter, for the verse notification.
  * What was playing is paused and resumes afterwards, where it was. If it cannot be paused (Windows, a confined snap VLC),
  * asks first, because it would be stopped for good.
  */

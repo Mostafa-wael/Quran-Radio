@@ -2,11 +2,10 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { appName, getVerseLanguage, getVerseMinutes, getVerseMode } from "./config";
 import { playAyah } from "./radio";
-import { formatKhatma, formatVerse, khatmaPosition, loadVerses, randomAyahNumber, stepAyah } from "./verse";
+import { formatKhatma, formatVerse, icons, khatmaButtons, khatmaPosition, loadVerses, randomAyahNumber, stepAyah } from "./verse";
 
 const maxTimerMs = 2 ** 31 - 1; // setInterval fires at once beyond this
 
-const icons = { read: "✓", previous: "◀", listen: "🔊", later: "⏳", restart: "↺", another: "↻", off: "🔕" };
 const khatmaKey = "quranradio.khatmaAyah";
 
 /**
@@ -65,10 +64,10 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
   const showKhatma = (n: number): void => {
     const data = loadText();
     if (!data) {
+      log("khatma: verse data unavailable");
       return;
     }
-    const buttons = [icons.read, ...(n > 1 ? [icons.previous] : []), icons.listen, icons.later, icons.restart];
-    present(formatKhatma(n, data.verses, data.language), buttons, async (choice) => {
+    present(formatKhatma(n, data.verses, data.language), khatmaButtons(n), async (choice) => {
       if (choice === icons.read) {
         const next = stepAyah(n, 1);
         await savePosition(next.n);
@@ -87,9 +86,8 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
         let sure: string | undefined;
         try {
           sure = await vscode.window.showWarningMessage("Restart your khatma from Al-Fatiha?", "Restart", "Cancel");
-        } catch (err) {
+        } finally {
           pendingSince = 0;
-          throw err;
         }
         if (sure === "Restart") {
           await savePosition(1);

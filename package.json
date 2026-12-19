@@ -1,7 +1,7 @@
 {
   "name": "quranradio",
   "displayName": "Quran Radio",
-  "description": "Listen to Quran radio and recitations in VS Code, and get a random verse every hour.",
+  "description": "Listen to Quran radio and recitations in VS Code, and get a verse every hour.",
   "keywords": [
     "quranradio",
     " quran",
@@ -48,7 +48,7 @@
       },
       {
         "command": "quranradio.showVerse",
-        "title": "Quran Radio: Show a random verse"
+        "title": "Quran Radio: Show a verse"
       }
     ],
     "configuration": {
@@ -89,13 +89,13 @@
           "default": 0
         },
         "quranradio.verseInterval": {
-          "description": "Minutes between random verse notifications. For example 15, 30, 60 or 120. Set to 0 to turn them off.",
+          "description": "Minutes between verse notifications. For example 15, 30, 60 or 120. Set to 0 to turn them off.",
           "type": "number",
           "minimum": 0,
           "default": 60
         },
         "quranradio.verseLanguage": {
-          "description": "Language of the random verse notification: Arabic or English.",
+          "description": "Language of the verse notification: Arabic or English.",
           "type": "string",
           "enum": [
             "arabic",

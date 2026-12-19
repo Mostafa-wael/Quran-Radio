@@ -1,6 +1,6 @@
 # Quran Radio
 
-Listen to Quran radio and recitations without leaving VS Code, and get a random verse every hour.
+Listen to Quran radio and recitations without leaving VS Code, and get a verse every hour.
 
 
 ![logo](logo.png)
@@ -31,7 +31,7 @@ You need a media player on your computer. The extension uses the first one it fi
 | VLC (recommended) | Linux: `sudo apt install vlc` or `snap install vlc`. Windows: [download VLC](https://www.videolan.org/vlc/download-windows.html). macOS: [download VLC](https://www.videolan.org/vlc/download-macosx.html). |
 | mpv, ffplay or mpg123 | Install with your package manager. |
 
-You also need an internet connection to play audio. The random verse works offline.
+You also need an internet connection to play audio. Verses work offline.
 
 ## Install
 
@@ -52,18 +52,18 @@ Open the Command Palette and type **Quran Radio**.
 | **Quran Radio: Play** | Plays the current radio or surah. |
 | **Quran Radio: Stop** | Stops playback. |
 | **Quran Radio: Change radio or reciter** | Lets you pick a live radio, or a reciter and a surah. |
-| **Quran Radio: Show a random verse** | Shows a random verse now. |
+| **Quran Radio: Show a verse** | Shows a verse now, in the current mode. |
 
 ## Verses
 
-A verse appears as a notification every hour, starting an hour after VS Code opens. To see one now, run **Quran Radio: Show a random verse**. The `quranradio.verseMode` setting picks how the verse is chosen.
+A verse appears as a notification every hour, starting an hour after VS Code opens. To see one now, run **Quran Radio: Show a verse**. The `quranradio.verseMode` setting picks how the verse is chosen.
 
 VS Code does not show tooltips on notification buttons, so the buttons are single icons:
 
 | Button | Mode | What it does |
 | ------ | ---- | ------------ |
 | ↻ | random | Shows another verse. |
-| 🔊 | both | Plays this verse, recited by Mashary Rashid Alafasy. If audio is already playing, you are asked before it is replaced. |
+| 🔊 | both | Plays this verse, recited by Mashary Rashid Alafasy. If audio is already playing, it is paused and resumes afterwards. If it cannot be paused (Windows, or a confined snap VLC), you are asked first, because it would be stopped for good. |
 | 🔕 | random | Turns the verses off. You can turn them back on in the settings. |
 | ✓ | khatma | Marks this ayah as read and shows the next one. |
 | ◀ | khatma | Goes back to the previous ayah. It is not shown on the first ayah. |
@@ -116,7 +116,7 @@ The verse audio comes from one server and has no backup. Check your connection a
 
 ### No verse appears
 
-Check that `quranradio.verseInterval` is not `0`, then run **Quran Radio: Show a random verse**. Errors are logged under **View > Output**, in the **Quran Radio** channel.
+Check that `quranradio.verseInterval` is not `0`, then run **Quran Radio: Show a verse**. Errors are logged under **View > Output**, in the **Quran Radio** channel.
 
 ## Demo
 

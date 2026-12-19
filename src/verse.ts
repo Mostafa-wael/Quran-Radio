@@ -80,3 +80,10 @@ export function formatKhatma(n: number, verses: string[], language: "arabic" | "
   }
   return `${language === "arabic" ? `﴾${verses[0]}﴿` : verses[0]} ${text}`;
 }
+
+export const icons = { read: "✓", previous: "◀", listen: "🔊", later: "⏳", restart: "↺", another: "↻", off: "🔕" };
+
+/** Buttons of the khatma notification for ayah n: no "previous" on the first ayah. */
+export function khatmaButtons(n: number): string[] {
+  return [icons.read, ...(n > 1 ? [icons.previous] : []), icons.listen, icons.later, icons.restart];
+}
