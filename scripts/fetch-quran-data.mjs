@@ -32,6 +32,13 @@ async function fetchEdition(edition) {
     }
     n += s.ayahs.length;
   });
+  n = 0;
+  surahs.forEach((s, i) => {
+    if (i > 0 && texts[n].startsWith(basmalah)) {
+      throw new Error(`${edition}: surah ${i + 1} still starts with the basmalah`);
+    }
+    n += s.ayahs.length;
+  });
   if (texts.length !== total || texts.some((t) => typeof t !== "string" || t.trim() === "")) {
     throw new Error(`${edition}: expected ${total} non-empty strings`);
   }
