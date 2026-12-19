@@ -26,6 +26,7 @@ function fakeGet(_url: string, a: unknown, b?: unknown) {
     if (!world.online) {
       req.emit("error", new Error("offline"));
     } else {
+      // eslint-disable-next-line @typescript-eslint/naming-convention -- a real HTTP header name
       cb({ statusCode: probe && !world.audible ? 416 : 200, headers: { "content-type": "audio/mpeg" }, resume: () => undefined });
     }
   });

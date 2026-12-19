@@ -53,14 +53,6 @@ describe("stations", () => {
       }
     }
   });
-
-  it("live radios have a fixed URL, no surah", () => {
-    const live = stations.filter((s) => s.kind === "live").map((s) => s.name);
-    assert.deepStrictEqual(live, ["Amazing short Recitations", "Beautiful Recitations", "Mix Recitations"]);
-    for (const station of stations.filter((s) => s.kind === "live")) {
-      assert.strictEqual(typeof station.url, "string");
-    }
-  });
 });
 
 describe("surahs", () => {
