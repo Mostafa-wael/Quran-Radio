@@ -67,6 +67,43 @@ describe("playback with real VLC (manual pre-release check)", function () {
     assert.strictEqual(playing("ar.alafasy").length, 0, "surah player still running after stop");
     assert.strictEqual(bystander?.exitCode, null, "user's VLC was killed");
   });
+
+  it("listening to a verse pauses what is playing and resumes it afterwards", async function () {
+    const state = (line: string) => execSync(`ps -o stat= -p ${line.split(" ")[0]}`, { encoding: "utf8" }).trim();
+    const surah = () => playing("audio-surah/128/ar.alafasy/1.mp3");
+    const ayah = () => playing("audio/128/ar.alafasy/1.mp3"); // Math.random() = 0 below picks 1:1, a few seconds long
+    const win = vscode.window as unknown as Record<string, unknown>;
+    const originalInfo = win.showInformationMessage;
+    const originalRandom = Math.random;
+    // press "Listen to this verse" on the verse notification, ignore other messages
+    win.showInformationMessage = async (_msg: string, ...items: string[]) => (items.includes("Listen to this verse") ? "Listen to this verse" : undefined);
+    try {
+      await vscode.commands.executeCommand(ids.play);
+      await sleep(8000);
+      assert.strictEqual(surah().length, 1, `surah not playing: ${JSON.stringify(vlcs())}`);
+      assert.ok(!state(surah()[0]).startsWith("T"), "surah should be running before the verse");
+
+      Math.random = () => 0;
+      await vscode.commands.executeCommand(ids.showVerse);
+      await sleep(5000);
+      assert.strictEqual(ayah().length, 1, `verse audio not playing: ${JSON.stringify(vlcs())}`);
+      assert.ok(state(surah()[0]).startsWith("T"), "surah should be paused while the verse plays");
+
+      for (let i = 0; i < 20 && ayah().length > 0; i++) {
+        await sleep(1000);
+      }
+      assert.strictEqual(ayah().length, 0, "verse audio did not finish");
+      await sleep(1000);
+      assert.strictEqual(surah().length, 1, "surah was lost");
+      assert.ok(!state(surah()[0]).startsWith("T"), "surah should have resumed");
+    } finally {
+      Math.random = originalRandom;
+      win.showInformationMessage = originalInfo;
+      await vscode.commands.executeCommand(ids.stop);
+      await sleep(3000);
+    }
+    assert.strictEqual(playing("ar.alafasy").length, 0, "player still running after stop");
+  });
 });
 
 for (const name of ["ffplay", "mpg123"]) {

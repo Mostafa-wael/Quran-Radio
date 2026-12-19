@@ -111,14 +111,18 @@ export async function playAyah(n: number) {
   if (!station || station.kind !== "recited" || !station.ayahUrl) {
     return;
   }
-  if (isPlaying() && !suspend()) {
-    const choice = await vscode.window.showWarningMessage(
-      "Quran Radio is already playing and cannot be paused here. Listening to this verse will stop it, and it will not resume.",
-      "Stop and listen",
-      "Keep playing"
-    );
-    if (choice !== "Stop and listen") {
-      return;
+  if (isPlaying()) {
+    if (suspend()) {
+      vscode.window.showInformationMessage("Quran Radio is paused while this verse plays. It resumes right after.");
+    } else {
+      const choice = await vscode.window.showWarningMessage(
+        "Quran Radio is already playing and cannot be paused here. Listening to this verse will stop it, and it will not resume.",
+        "Stop and listen",
+        "Keep playing"
+      );
+      if (choice !== "Stop and listen") {
+        return;
+      }
     }
   }
   const previous = source;
