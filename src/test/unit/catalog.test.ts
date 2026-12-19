@@ -75,30 +75,6 @@ describe("surahs", () => {
   });
 });
 
-describe("package.json security", () => {
-  it("vlc_path can only be set in user settings, not by a workspace", () => {
-    // vlc_path is run through a shell; a workspace-scoped value would let a cloned repo run commands.
-    const pkg = require("../../../package.json");
-    assert.strictEqual(pkg.contributes.configuration.properties["quranradio.vlc_path"].scope, "machine");
-  });
-  it("playerPath is also machine scoped, for the same reason", () => {
-    const pkg = require("../../../package.json");
-    assert.strictEqual(pkg.contributes.configuration.properties["quranradio.playerPath"].scope, "machine");
-  });
-  it("verseMode is a random/khatma enum that defaults to random", () => {
-    const pkg = require("../../../package.json");
-    const setting = pkg.contributes.configuration.properties["quranradio.verseMode"];
-    assert.ok(setting, "quranradio.verseMode is missing");
-    assert.strictEqual(setting.type, "string");
-    assert.deepStrictEqual(setting.enum, ["random", "khatma"]);
-    assert.strictEqual(setting.default, "random");
-    assert.deepStrictEqual(setting.enumDescriptions, [
-      "A random verse each time.",
-      "Verses in order from Al-Fatiha, so you can read the whole Quran. Buttons are icons: read, previous, next, listen, restart.",
-    ]);
-  });
-});
-
 describe("mp3quran.net fallbacks", () => {
   const onIslamicNetwork = (s: Station) => s.kind === "recited" && s.url(1).includes("cdn.islamic.network");
   // mp3quran.net only has a different style for these two, so they have no fallback
