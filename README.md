@@ -27,7 +27,7 @@ Listen to Quran radio and recitations without leaving VS Code, and get a verse e
 - Start and stop from the Quran Radio button in the status bar. Its tooltip shows what is playing.
 - Change the radio or reciter from the ▾ button next to it.
 - Get a verse as a notification every hour, in Arabic or English, either random or in order to read the whole Quran (khatma). It works offline.
-- Turn on an optional reminder to listen to the Quran.
+- Turn on an optional reminder to listen to the Quran. It stays quiet while the radio is playing and does not stack up if you ignore it.
 
 ## Requirements
 
@@ -98,7 +98,7 @@ Open **Settings** (<kbd>Ctrl</kbd> + <kbd>,</kbd>) and search for `quranradio`.
 | `quranradio.verseInterval` | minutes, such as `15`, `30`, `60`, `120`; `0` is off | `60` | Time between verses, in both modes. |
 | `quranradio.verseLanguage` | `arabic`, `english` | `arabic` | Language of the verse. |
 | `quranradio.verseMode` | `random`, `khatma` | `random` | `random` shows a random verse. `khatma` shows the Quran in order, one ayah at a time. |
-| `quranradio.reminderInterval` | hours, such as `1`, `2`, `4`; `0` is off | `0` | Time between reminders to listen to the Quran. |
+| `quranradio.reminderInterval` | hours, such as `1`, `2`, `4`; `0` is off | `0` | Time between reminders to listen to the Quran. No reminder while the radio is playing, and they do not stack up. |
 | `quranradio.player` | `auto`, `vlc`, `mpv`, `ffplay`, `mpg123` | `auto` | Which player to use. `auto` picks the first one installed. |
 | `quranradio.playerPath` | a file path | empty | Full path to the player, if it is not found automatically. |
 | `quranradio.vlc_path` | a file path | empty | Older setting for the VLC path. It still works. Prefer `playerPath`. |

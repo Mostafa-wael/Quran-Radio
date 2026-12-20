@@ -84,7 +84,7 @@
           "scope": "machine"
         },
         "quranradio.reminderInterval": {
-          "description": "Hours between reminders to listen to the Quran. For example 1, 2 or 4. Set to 0 to turn reminders off.",
+          "description": "Hours between reminders to listen to the Quran. For example 1, 2 or 4. Set to 0 to turn reminders off. No reminder is shown while the radio is playing.",
           "type": "number",
           "default": 0
         },
