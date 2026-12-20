@@ -1,0 +1,39 @@
+name: Coverage badge
+
+# After code lands on master, publishes the unit-test coverage as a tiny JSON on the orphan "badges" branch.
+# The README badge reads it through shields.io. No third-party service or secret needed.
+on:
+  push:
+    branches: [master]
+    paths: ["src/**", "package.json", "package-lock.json", ".c8rc.json", ".mocharc.json"]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  badge:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the badges branch only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true # needed to push the badges branch below
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run compile
+      - name: Measure coverage
+        run: npx c8 --reporter=json-summary mocha
+      - name: Publish badge JSON
+        run: |
+          pct=$(node -p "Math.round(require('./coverage/coverage-summary.json').total.lines.pct)")
+          color=$(node -p "$pct >= 90 ? 'brightgreen' : $pct >= 80 ? 'yellow' : 'red'")
+          mkdir "$RUNNER_TEMP/badges" && cd "$RUNNER_TEMP/badges"
+          printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$pct" "$color" > coverage.json
+          git init -q -b badges
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com add coverage.json
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "coverage ${pct}%"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" badges

@@ -39,7 +39,7 @@ Read these first, they are the source of truth:
 | `src/test/players` | Real `ffplay` against a local audio server, silent, runs in CI on Linux |
 | `src/test/e2e` | Manual pre-release check, Linux only, real VLC and the real CDN, plays real audio |
 | `scripts/` | `changelog.mjs` (release prep, release notes), `check-streams.mjs` (station health), `fetch-quran-data.mjs` (regenerates `data/`, run by hand after `npm run compile`), `dev.mjs` (`npm run dev`) |
-| `.github/workflows` | `ci.yml`, `release.yml`, `codeql.yml`, `stream-check.yml` (weekly) |
+| `.github/workflows` | `ci.yml`, `release.yml`, `codeql.yml`, `stream-check.yml` (weekly), `coverage-badge.yml` (writes the README coverage badge JSON to the `badges` branch after each code change on master) |
 
 ## Commands
 
