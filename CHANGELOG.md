@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The khatma restart button (↺) is now a jump button (⤴). Choose any surah, then an ayah from a list, to move there and keep your progress, instead of going back to Al-Fatiha. To start over, jump to Al-Fatihah 1.
+
 ## [1.3.0] - 2026-12-20
 
 ### Added

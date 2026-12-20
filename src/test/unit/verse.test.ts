@@ -9,6 +9,8 @@ import {
   icons,
   khatmaButtons,
   khatmaIntro,
+  ayahNumber,
+  ayahChoices,
   randomButtons,
   khatmaPosition,
   loadVerses,
@@ -146,8 +148,40 @@ describe("khatma helpers", () => {
     assert.strictEqual(formatKhatma(totalAyat, all, "arabic"), formatVerse(totalAyat, `t${totalAyat - 1}`, "arabic"));
   });
 
-  it("khatmaButtons shows read, previous, next, listen, restart in order", () => {
-    assert.deepStrictEqual(khatmaButtons(), [icons.read, icons.previous, icons.next, icons.listen, icons.restart]);
+  it("khatmaButtons shows read, previous, next, listen, jump in order", () => {
+    assert.deepStrictEqual(khatmaButtons(), [icons.read, icons.previous, icons.next, icons.listen, icons.jump]);
+  });
+});
+
+describe("jump", () => {
+  it("ayahNumber is the inverse of locate for every ayah", () => {
+    for (let n = 1; n <= totalAyat; n++) {
+      const { surah, ayah } = locate(n);
+      assert.strictEqual(ayahNumber(surah, ayah), n);
+    }
+  });
+
+  it("ayahNumber throws RangeError out of range", () => {
+    for (const [s, a] of [[0, 1], [115, 1], [1, 0], [1, 8], [2, 287], [1.5, 1], [2, 1.5]]) {
+      assert.throws(() => ayahNumber(s, a), RangeError, `${s}:${a}`);
+    }
+  });
+
+  it("ayahChoices has one item per ayah, labelled with its number", () => {
+    const fake = Array.from({ length: totalAyat }, (_, i) => `text ${i + 1}`);
+    const one = ayahChoices(1, fake);
+    assert.strictEqual(one.length, 7);
+    assert.deepStrictEqual(one[6], { ayah: 7, label: "7", description: "text 7" });
+    const two = ayahChoices(2, fake);
+    assert.strictEqual(two.length, 286);
+    assert.strictEqual(two[0].description, "text 8");
+  });
+
+  it("ayahChoices cuts long text with an ellipsis and leaves the description empty without texts", () => {
+    const long = Array.from({ length: totalAyat }, () => "x".repeat(100));
+    assert.strictEqual(ayahChoices(1, long)[0].description, `${"x".repeat(60)}\u2026`);
+    assert.ok(ayahChoices(2, undefined).every((c) => c.description === ""));
+    assert.strictEqual(ayahChoices(2, undefined).length, 286);
   });
 });
 

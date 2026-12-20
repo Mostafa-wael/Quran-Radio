@@ -26,7 +26,7 @@ Listen to Quran radio and recitations without leaving VS Code, and get a verse e
 - Play live Quran radio stations, or pick a reciter and a surah.
 - Start and stop from the Quran Radio button in the status bar. Its tooltip shows what is playing.
 - Change the radio or reciter from the ▾ button next to it.
-- Get a verse as a notification every hour, in Arabic or English, either random or in order to read the whole Quran (khatma). It works offline.
+- Get a verse as a notification every hour, in Arabic or English, either random or in order to read the whole Quran (khatma), where you can jump to any surah and ayah and keep your place. It works offline.
 - Turn on an optional reminder to listen to the Quran. It stays quiet while the radio is playing and does not stack up if you ignore it.
 
 ## Requirements
@@ -75,7 +75,7 @@ VS Code does not show hover text on notification buttons, so the buttons are sin
 | ✓ | khatma | Done reading: marks this ayah as read and closes the notification. The next ayah comes at the next interval. |
 | ◀ | khatma | Goes back to the previous ayah. On the first ayah it jumps to the last ayah of the Quran. |
 | ▶ | khatma | Skips ahead to the next ayah and shows it now. Your saved position moves with it. After the last ayah it jumps to the first and shows "You finished the Quran". |
-| ↺ | khatma | Restarts from Al-Fatiha, after you confirm. |
+| ⤴ | khatma | Jumps to any surah and ayah. You choose the surah (the prompt shows where you are now), then the ayah from a list of its ayat with the start of each text (type a number or a word to filter), then it shows that ayah and keeps your progress from there. To start over, jump to Al-Fatihah 1. Cancelling changes nothing. |
 
 Closing the notification with its X leaves your position unchanged, so the same ayah comes back at the next interval.
 
@@ -87,7 +87,7 @@ The default. Each notification shows a random verse.
 
 Set `quranradio.verseMode` to `khatma` to read the whole Quran in order, one ayah at a time, starting from Al-Fatiha. The Basmalah is shown before the first ayah of each surah, except Al-Fatiha and At-Tawbah. After the last ayah, ✓ or ▶ shows "You finished the Quran" and starts again from the beginning.
 
-Your position is saved for your user, so it carries over between sessions and VS Code windows.
+Your position is saved for your user, and stays until you jump with ⤴, so it carries over between sessions and VS Code windows.
 
 ## Settings
 

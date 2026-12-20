@@ -5,7 +5,7 @@ import { tmpdir } from "os";
 import * as path from "path";
 import type * as vscode from "vscode";
 import * as radio from "../../radio";
-import { formatKhatma, formatVerse, icons, khatmaButtons, khatmaIntro, loadVerses, randomButtons } from "../../verse";
+import { ayahNumber, formatKhatma, formatVerse, icons, khatmaButtons, khatmaIntro, loadVerses, randomButtons } from "../../verse";
 import { startVerseNotifier } from "../../verseNotifier";
 import { fake } from "./helpers/fakeVscode";
 import { stubExports } from "./helpers/stub";
@@ -158,20 +158,38 @@ describe("verse notifier", () => {
       assert.strictEqual(messages().pop(), khatma(1));
     });
 
-    it("restart asks first: Restart goes back to ayah 1", async () => {
-      const { state } = await khatmaAt(5, icons.restart, "Restart");
-      assert.deepStrictEqual(fake.shown.filter((s) => s.kind === "warn").map((s) => s.items), [["Restart", "Cancel"]]);
-      assert.strictEqual(state.data[key], 1);
-      assert.strictEqual(messages().pop(), khatma(1));
-    });
+    describe("jump", () => {
+      const picks = () => fake.shown.filter((x) => x.kind === "pick");
 
-    it("restart: Cancel or dismissing keeps the ayah and shows it again", async () => {
-      for (const answer of ["Cancel", undefined]) {
-        fake.reset();
-        const { state } = await khatmaAt(5, icons.restart, answer);
-        assert.strictEqual(state.data[key], 5);
-        assert.deepStrictEqual(messages(), [khatma(5), khatma(5)]);
-      }
+      it("the notification has the jump button and no restart", async () => {
+        await khatmaAt(5);
+        assert.ok(icons.jump === "⤴" && !Object.values(icons).includes("↺"));
+        assert.deepStrictEqual(fake.shown[0].items, khatmaButtons());
+      });
+
+      it("surah then ayah saves the global number, says old and new place, and shows the new ayah", async () => {
+        const { state } = await khatmaAt(5, icons.jump, "Al-Baqarah", "255");
+        const pick = fake.shown.find((x) => x.kind === "pick")!;
+        assert.strictEqual(pick.message, "Jump to a surah (you are at Al-Fatihah 1:5)");
+        assert.strictEqual(pick.items.length, 114);
+        const ayat = picks()[1];
+        assert.strictEqual(ayat.message, "Choose the ayah in Al-Baqarah (1 to 286). You are at 1:5");
+        assert.strictEqual(ayat.items.length, 286);
+        assert.strictEqual(ayat.matchOnDescription, true);
+        assert.ok(ayat.choices![254].description!.length > 0);
+        assert.strictEqual(state.data[key], ayahNumber(2, 255));
+        assert.ok(messages().includes("Jumped to Al-Baqarah 2:255. You were at Al-Fatihah 1:5."));
+        assert.strictEqual(messages().pop(), khatma(ayahNumber(2, 255)));
+      });
+
+      it("cancelling the surah or the ayah picker keeps the position and shows the ayah again", async () => {
+        for (const answers of [[icons.jump, undefined], [icons.jump, "Al-Baqarah", undefined]]) {
+          fake.reset();
+          const { state } = await khatmaAt(5, ...answers);
+          assert.strictEqual(state.data[key], 5);
+          assert.deepStrictEqual(messages(), [khatma(5), khatma(5)]);
+        }
+      });
     });
 
     it("dismissing the notification keeps the ayah for the next interval and saves nothing", async () => {

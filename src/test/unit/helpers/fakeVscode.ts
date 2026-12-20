@@ -9,6 +9,9 @@ export interface Shown {
   message: string;
   items: string[];
   modal: boolean;
+  /** Pickers with object items only: the items as given (items holds their labels). */
+  choices?: { label: string; description?: string }[];
+  matchOnDescription?: boolean;
 }
 
 export interface FakeStatusItem {
@@ -128,7 +131,20 @@ export const vscodeApi = {
     showInformationMessage: (message: string, ...rest: unknown[]) => ask("info", message, rest),
     showWarningMessage: (message: string, ...rest: unknown[]) => ask("warn", message, rest),
     showErrorMessage: (message: string, ...rest: unknown[]) => ask("error", message, rest),
-    showQuickPick: (items: string[], options?: { placeHolder?: string }) => ask("pick", options?.placeHolder ?? "", items),
+    showQuickPick: (items: (string | { label: string; description?: string })[], options?: { placeHolder?: string; matchOnDescription?: boolean }) => {
+      const objects = items.filter((i): i is { label: string; description?: string } => typeof i !== "string");
+      fake.shown.push({
+        kind: "pick",
+        message: options?.placeHolder ?? "",
+        items: items.map((i) => (typeof i === "string" ? i : i.label)),
+        modal: false,
+        choices: objects.length ? objects : undefined,
+        matchOnDescription: options?.matchOnDescription,
+      });
+      const answer = answers.shift();
+      // a test answers with the label; the extension gets the item object back, like VS Code does
+      return Promise.resolve(typeof answer === "string" && objects.length ? objects.find((i) => i.label === answer) : answer);
+    },
     createStatusBarItem: () => {
       const item = {
         text: "",
