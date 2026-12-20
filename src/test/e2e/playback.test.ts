@@ -1,5 +1,6 @@
-// Manual pre-release check: real VS Code + real VLC + real streams. Plays about 20 s of audio.
-// Not run in CI (no VLC or audio there). Run with `npm run test:e2e` on Linux. See RELEASING.md.
+// Manual pre-release check (tier 6 in dev-guide.md): real VS Code + real VLC (snap) + the real CDN. Plays about 20 s of audio.
+// Not run in CI (no VLC, speakers or stable internet there). Run with `npm run test:e2e` on Linux. See RELEASING.md.
+// Real-player process behavior (args, exit at end, stop, pause and resume) is checked in CI by src/test/players.
 import * as assert from "assert";
 import * as vscode from "vscode";
 import { spawn, execSync, ChildProcess } from "child_process";
@@ -106,41 +107,3 @@ describe("playback with real VLC (manual pre-release check)", function () {
     assert.strictEqual(playing("ar.alafasy").length, 0, "player still running after stop");
   });
 });
-
-for (const name of ["ffplay", "mpg123"]) {
-  describe(`playback with real ${name} (manual pre-release check)`, function () {
-    const config = () => vscode.workspace.getConfiguration("quranradio");
-    const live = "qurango.net/radio/tarateel";
-    const procs = () => running(name).filter((l) => l.includes(live));
-
-    before(async function () {
-      if (process.platform !== "linux" || !findPlayer(name)) {
-        this.skip();
-      }
-      await vscode.extensions.getExtension("MostafaWael.quranradio")!.activate();
-      await config().update("player", name, vscode.ConfigurationTarget.Global);
-    });
-
-    after(async () => {
-      await config().update("player", undefined, vscode.ConfigurationTarget.Global);
-    });
-
-    it(`playing the live radio starts ${name}, stop ends it`, async () => {
-      // the VLC suite leaves another station selected, so pick the live one; changeRadio starts playback itself
-      const win = vscode.window as unknown as Record<string, unknown>;
-      const original = win.showQuickPick;
-      const picks: unknown[] = [categories.live, "Amazing short Recitations"];
-      win.showQuickPick = async () => picks.shift();
-      try {
-        await vscode.commands.executeCommand(ids.changeRadio);
-      } finally {
-        win.showQuickPick = original;
-      }
-      await sleep(15000);
-      assert.strictEqual(procs().length, 1, `live radio not playing after 15s: ${JSON.stringify(running(name))}`);
-      await vscode.commands.executeCommand(ids.stop);
-      await sleep(3000);
-      assert.strictEqual(procs().length, 0, `${name} still running after stop`);
-    });
-  });
-}

@@ -29,15 +29,10 @@ describe("randomAyahNumber", () => {
   });
 });
 
-describe("ayah counts", () => {
-  it("has 114 surahs adding up to 6236 ayat", () => {
+describe("locate", () => {
+  it("114 surahs add up to 6236 ayat, and global ayah numbers map to surah and ayah", () => {
     assert.strictEqual(ayahCounts.length, 114);
     assert.strictEqual(ayahCounts.reduce((a, b) => a + b, 0), totalAyat);
-  });
-});
-
-describe("locate", () => {
-  it("maps global ayah numbers to surah and ayah", () => {
     assert.deepStrictEqual(locate(1), { surah: 1, ayah: 1 });
     assert.deepStrictEqual(locate(7), { surah: 1, ayah: 7 });
     assert.deepStrictEqual(locate(8), { surah: 2, ayah: 1 });

@@ -59,10 +59,17 @@ jobs:
         run: npm run lint
       - if: steps.changes.outputs.code == 'true'
         run: npm run compile
-      - if: steps.changes.outputs.code == 'true'
-        run: npm run test:unit
+      - name: Unit tests with coverage gate
+        if: steps.changes.outputs.code == 'true'
+        run: npm run test:coverage
       - if: steps.changes.outputs.code == 'true'
         run: npm run test:scripts
+      - name: Real player tests (ffplay, local audio, no sound card)
+        if: steps.changes.outputs.code == 'true' && runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          npm run test:players
       - name: Integration tests (real VS Code)
         if: steps.changes.outputs.code == 'true' && runner.os == 'Linux'
         run: xvfb-run -a npm run test:integration

@@ -5,7 +5,13 @@ Listen to Quran radio and recitations without leaving VS Code, and get a verse e
 
 ![logo](logo.png)
 <div align="center">
-  
+
+[![CI](https://github.com/Mostafa-wael/Quran-Radio/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Mostafa-wael/Quran-Radio/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FMostafa-wael%2FQuran-Radio%2Fbadges%2Fcoverage.json)](https://github.com/Mostafa-wael/Quran-Radio/actions/workflows/coverage-badge.yml)
+[![Marketplace version](https://img.shields.io/visual-studio-marketplace/v/MostafaWael.quranradio)](https://marketplace.visualstudio.com/items?itemName=MostafaWael.quranradio)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/MostafaWael.quranradio)](https://marketplace.visualstudio.com/items?itemName=MostafaWael.quranradio)
+[![Rating](https://img.shields.io/visual-studio-marketplace/r/MostafaWael.quranradio)](https://marketplace.visualstudio.com/items?itemName=MostafaWael.quranradio&ssr=false#review-details)
+
 [![GitHub contributors](https://img.shields.io/github/contributors/Mostafa-wael/Quran-Radio)](https://img.shields.io/github/contributors/Mostafa-wael/Quran-Radio)
 [![GitHub issues](https://img.shields.io/github/issues/Mostafa-wael/Quran-Radio)](https://github.com/Mostafa-wael/Quran-Radio/issues)
 [![GitHub forks](https://img.shields.io/github/forks/Mostafa-wael/Quran-Radio)](https://github.com/Mostafa-wael/Quran-Radio/network)

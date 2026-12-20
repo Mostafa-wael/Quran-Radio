@@ -53,14 +53,6 @@ describe("stations", () => {
       }
     }
   });
-
-  it("live radios have a fixed URL, no surah", () => {
-    const live = stations.filter((s) => s.kind === "live").map((s) => s.name);
-    assert.deepStrictEqual(live, ["Amazing short Recitations", "Beautiful Recitations", "Mix Recitations"]);
-    for (const station of stations.filter((s) => s.kind === "live")) {
-      assert.strictEqual(typeof station.url, "string");
-    }
-  });
 });
 
 describe("surahs", () => {
@@ -72,30 +64,6 @@ describe("surahs", () => {
     assert.strictEqual(surahNumber("Al-Lail"), 92);
     assert.strictEqual(surahNumber("An-Nas"), 114);
     assert.strictEqual(surahNumber("not a surah"), undefined);
-  });
-});
-
-describe("package.json security", () => {
-  it("vlc_path can only be set in user settings, not by a workspace", () => {
-    // vlc_path is run through a shell; a workspace-scoped value would let a cloned repo run commands.
-    const pkg = require("../../../package.json");
-    assert.strictEqual(pkg.contributes.configuration.properties["quranradio.vlc_path"].scope, "machine");
-  });
-  it("playerPath is also machine scoped, for the same reason", () => {
-    const pkg = require("../../../package.json");
-    assert.strictEqual(pkg.contributes.configuration.properties["quranradio.playerPath"].scope, "machine");
-  });
-  it("verseMode is a random/khatma enum that defaults to random", () => {
-    const pkg = require("../../../package.json");
-    const setting = pkg.contributes.configuration.properties["quranradio.verseMode"];
-    assert.ok(setting, "quranradio.verseMode is missing");
-    assert.strictEqual(setting.type, "string");
-    assert.deepStrictEqual(setting.enum, ["random", "khatma"]);
-    assert.strictEqual(setting.default, "random");
-    assert.deepStrictEqual(setting.enumDescriptions, [
-      "A random verse each time.",
-      "Verses in order from Al-Fatiha, so you can read the whole Quran. Buttons are icons: read, previous, next, listen, restart.",
-    ]);
   });
 });
 

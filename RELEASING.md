@@ -72,7 +72,7 @@ Before tagging, run the playback check on Linux with VLC installed. It plays abo
 npm run test:e2e
 ```
 
-It checks that play streams the live radio, that stop leaves your own VLC running, and that a reciter and surah play. CI can't run it because it has no VLC or audio. If VLC is a snap and the check can't stop it, run it from a terminal opened from the dock or app menu: on Ubuntu, apps opened from the Files app get an AppArmor label that snap VLC won't take signals from.
+It checks, with real VLC and the real CDN, that play streams the live radio, that stop leaves your own VLC running, that a reciter and surah play, and that a verse pauses and resumes what is playing. CI can't run it because it has no VLC, speakers or stable internet. CI does check the real ffplay behavior (`npm run test:players`), and the weekly Stream check workflow checks every station URL. The full list of test tiers is in [dev-guide.md](dev-guide.md#tests-what-runs-where). If VLC is a snap and the check can't stop it, run it from a terminal opened from the dock or app menu: on Ubuntu, apps opened from the Files app get an AppArmor label that snap VLC won't take signals from.
 
 ### 2. Tag the merged commit
 

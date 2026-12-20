@@ -1,0 +1,4 @@
+{
+  "require": ["out/test/unit/helpers/register.js"],
+  "spec": ["out/test/unit/**/*.test.js"]
+}

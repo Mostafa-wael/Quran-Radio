@@ -1,0 +1,56 @@
+name: Coverage badge
+
+# After code lands on master, publishes the unit-test coverage as a tiny JSON on the orphan "badges" branch.
+# The README badge reads it through shields.io. No third-party service or secret needed.
+# Two jobs on purpose: the one that runs npm and the tests has no write access; the one that can push runs no repo code.
+on:
+  push:
+    branches: [master]
+    paths: ["src/**", "package.json", "package-lock.json", ".c8rc.json", ".mocharc.json"]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  measure:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      pct: ${{ steps.pct.outputs.pct }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run compile
+      - run: npx c8 --reporter=json-summary mocha
+      - id: pct
+        run: echo "pct=$(node -p "Math.round(require('./coverage/coverage-summary.json').total.lines.pct)")" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: measure
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the badges branch only
+    steps:
+      - name: Publish badge JSON
+        env:
+          PCT: ${{ needs.measure.outputs.pct }}
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          [[ "$PCT" =~ ^[0-9]{1,3}$ ]] || { echo "::error::unexpected coverage value"; exit 1; }
+          if [ "$PCT" -ge 90 ]; then color=brightgreen; elif [ "$PCT" -ge 80 ]; then color=yellow; else color=red; fi
+          mkdir "$RUNNER_TEMP/badges" && cd "$RUNNER_TEMP/badges"
+          printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$PCT" "$color" > coverage.json
+          git init -q -b badges
+          git add coverage.json
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "coverage ${PCT}%"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${REPO}.git" badges
