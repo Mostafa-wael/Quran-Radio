@@ -25,6 +25,24 @@ export function locate(n: number): { surah: number; ayah: number } {
   throw new RangeError(`no ayah ${n}`);
 }
 
+/** Global ayah number (1..6236) of ayah `ayah` in surah `surah`: the inverse of locate. Throws RangeError out of range. */
+export function ayahNumber(surah: number, ayah: number): number {
+  if (!Number.isInteger(surah) || !Number.isInteger(ayah) || surah < 1 || surah > ayahCounts.length || ayah < 1 || ayah > ayahCounts[surah - 1]) {
+    throw new RangeError(`no ayah ${surah}:${ayah}`);
+  }
+  return ayahCounts.slice(0, surah - 1).reduce((a, b) => a + b, 0) + ayah;
+}
+
+const descriptionLength = 60;
+
+/** The picker items for the ayat of a surah: label is the ayah number, description the start of its text (cut with an ellipsis), empty when the texts are unavailable. */
+export function ayahChoices(surah: number, verses: string[] | undefined): { ayah: number; label: string; description: string }[] {
+  return Array.from({ length: ayahCounts[surah - 1] }, (_, i) => {
+    const text = verses?.[ayahNumber(surah, i + 1) - 1] ?? "";
+    return { ayah: i + 1, label: String(i + 1), description: text.length > descriptionLength ? `${text.slice(0, descriptionLength)}\u2026` : text };
+  });
+}
+
 const cache = new Map<string, string[]>();
 
 /** The 6236 texts in a data file (cached), or undefined if it is missing or corrupt. Never throws. */
@@ -81,7 +99,7 @@ export function formatKhatma(n: number, verses: string[], language: "arabic" | "
   return `${language === "arabic" ? `﴾${verses[0]}﴿` : verses[0]} ${text}`;
 }
 
-export const icons = { read: "✓", previous: "◀", next: "▶", listen: "🔊", restart: "↺", another: "↻", khatma: "📖" };
+export const icons = { read: "✓", previous: "◀", next: "▶", listen: "🔊", jump: "⤴", another: "↻", khatma: "📖" };
 
 /** Buttons of the random notification, always in this order. */
 export function randomButtons(): string[] {
@@ -98,12 +116,12 @@ export function khatmaIntro(minutes: number): string {
     + "Verses come in order from Al-Fatiha instead of at random. "
     + timing
     + "The Basmalah is shown at the start of each surah. "
-    + "The buttons let you mark an ayah as read, go back or forward, listen, or restart. "
+    + "The buttons let you mark an ayah as read, go back or forward, listen, or jump to any surah and ayah. "
     + "Your place is saved. "
     + "To go back, change \"Verse Mode\" to random in the Quran Radio settings.";
 }
 
 /** Buttons of the khatma notification, always in this order. Previous and next are shown on every ayah and wrap around the Quran. Closing the notification with its X keeps the position. */
 export function khatmaButtons(): string[] {
-  return [icons.read, icons.previous, icons.next, icons.listen, icons.restart];
+  return [icons.read, icons.previous, icons.next, icons.listen, icons.jump];
 }

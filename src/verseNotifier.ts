@@ -1,8 +1,9 @@
 import * as path from "path";
 import * as vscode from "vscode";
 import { appName, getVerseLanguage, getVerseMinutes, getVerseMode } from "./config";
+import { ayahCounts, surahNumber, surahs } from "./catalog";
 import { playAyah } from "./radio";
-import { formatKhatma, formatVerse, icons, khatmaButtons, khatmaIntro, khatmaPosition, loadVerses, randomAyahNumber, randomButtons, stepAyah } from "./verse";
+import { ayahChoices, ayahNumber, formatKhatma, formatVerse, icons, khatmaButtons, khatmaIntro, khatmaPosition, loadVerses, locate, randomAyahNumber, randomButtons, stepAyah } from "./verse";
 
 const maxTimerMs = 2 ** 31 - 1; // setInterval fires at once beyond this
 
@@ -62,6 +63,26 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
     });
   };
 
+  const place = (n: number): string => {
+    const { surah, ayah } = locate(n);
+    return `${surahs[surah - 1]} ${surah}:${ayah}`;
+  };
+
+  // Asks for a surah, then an ayah in it; the global ayah number, or undefined when the user cancels either step.
+  const pickAyah = async (n: number): Promise<number | undefined> => {
+    const here = locate(n);
+    const picked = await vscode.window.showQuickPick(surahs, { placeHolder: `Jump to a surah (you are at ${place(n)})` });
+    const surah = picked ? surahNumber(picked) : undefined;
+    if (!surah) {
+      return undefined;
+    }
+    const choice = await vscode.window.showQuickPick(ayahChoices(surah, loadText()?.verses), {
+      placeHolder: `Choose the ayah in ${surahs[surah - 1]} (1 to ${ayahCounts[surah - 1]}). You are at ${here.surah}:${here.ayah}`,
+      matchOnDescription: true,
+    });
+    return choice ? ayahNumber(surah, choice.ayah) : undefined;
+  };
+
   const showKhatma = (n: number): void => {
     const data = loadText();
     if (!data) {
@@ -89,19 +110,20 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
         showKhatma(prev.n);
       } else if (choice === icons.listen) {
         return playAyah(n);
-      } else if (choice === icons.restart) {
-        pendingSince = Date.now(); // hold the guard while the warning is open; the next showKhatma sets it again
-        let sure: string | undefined;
+      } else if (choice === icons.jump) {
+        pendingSince = Date.now(); // hold the guard while the pickers are open; the next showKhatma sets it again
+        let target: number | undefined;
         try {
-          sure = await vscode.window.showWarningMessage("Restart your khatma from Al-Fatiha?", "Restart", "Cancel");
+          target = await pickAyah(n);
         } finally {
           pendingSince = 0;
         }
-        if (sure === "Restart") {
-          await savePosition(1);
-          showKhatma(1);
-        } else {
+        if (target === undefined) {
           showKhatma(n);
+        } else {
+          await savePosition(target);
+          vscode.window.showInformationMessage(`Jumped to ${place(target)}. You were at ${place(n)}.`);
+          showKhatma(target);
         }
       }
       // closing the notification with its X keeps the same ayah, shown again at the next interval
