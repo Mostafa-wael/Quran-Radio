@@ -106,6 +106,17 @@ export function randomButtons(): string[] {
   return [icons.another, icons.listen, icons.khatma];
 }
 
+/** True when any hint (app name, URI scheme, install path) names Cursor, which draws notification buttons mirrored. Some Cursor builds call themselves "Grok Build". */
+export function isMirroredHost(...hints: (string | undefined)[]): boolean {
+  return hints.some((h) => /cursor|grok build/i.test(h ?? ""));
+}
+
+/** Reverses the buttons on a mirrored host (first action on the right) so they read in the listed order. Returns a copy. */
+export function buttonsForHost(buttons: string[], ...hints: (string | undefined)[]): string[] {
+  const copy = buttons.slice();
+  return isMirroredHost(...hints) ? copy.reverse() : copy;
+}
+
 /** Text of the popup that explains khatma mode, shown before switching to it. */
 export function khatmaIntro(minutes: number): string {
   const every = minutes === 1 ? "1 minute" : `${minutes} minutes`;

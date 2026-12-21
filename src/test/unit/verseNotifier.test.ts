@@ -5,7 +5,7 @@ import { tmpdir } from "os";
 import * as path from "path";
 import type * as vscode from "vscode";
 import * as radio from "../../radio";
-import { ayahNumber, formatKhatma, formatVerse, icons, khatmaButtons, khatmaIntro, loadVerses, randomButtons } from "../../verse";
+import { ayahNumber, buttonsForHost, formatKhatma, formatVerse, icons, khatmaButtons, khatmaIntro, loadVerses, randomButtons } from "../../verse";
 import { startVerseNotifier } from "../../verseNotifier";
 import { fake } from "./helpers/fakeVscode";
 import { stubExports } from "./helpers/stub";
@@ -57,6 +57,43 @@ describe("verse notifier", () => {
     notifiers.forEach((n) => n.dispose());
     restore();
     mock.timers.reset();
+  });
+
+  describe("Cursor", () => {
+    it("shows khatma buttons reversed and each still does its action", async () => {
+      for (const [button, n] of [[icons.next, 6], [icons.previous, 4]] as const) {
+        fake.reset();
+        fake.appName = "Cursor";
+        const { state } = await khatmaAt(5, button);
+        assert.deepStrictEqual(fake.shown[0].items, khatmaButtons().reverse());
+        assert.strictEqual(state.data[key], n);
+      }
+    });
+
+    it("shows random buttons reversed and each still does its action", async () => {
+      fake.appName = "Cursor";
+      const s = start();
+      fake.answer(icons.khatma, "Switch to khatma");
+      s.show();
+      await fake.settle();
+      assert.deepStrictEqual(fake.shown[0].items, randomButtons().reverse());
+      assert.deepStrictEqual(fake.updates.map((u) => u.value), ["khatma"]);
+    });
+
+    it("detects Cursor by URI scheme or install path alone", async () => {
+      for (const set of [() => { fake.uriScheme = "cursor"; }, () => { fake.appRoot = "/usr/share/cursor/resources/app"; }, () => { fake.appName = "Grok Build"; }]) {
+        fake.reset();
+        set();
+        await khatmaAt(5);
+        assert.deepStrictEqual(fake.shown[0].items, khatmaButtons().reverse());
+      }
+    });
+
+    it("keeps the order in VS Code", async () => {
+      await khatmaAt(5);
+      assert.deepStrictEqual(fake.shown[0].items, buttonsForHost(khatmaButtons(), "Visual Studio Code"));
+      assert.deepStrictEqual(fake.shown[0].items, khatmaButtons());
+    });
   });
 
   describe("random mode", () => {
