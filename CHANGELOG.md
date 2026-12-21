@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-21
+
 ### Fixed
 
 - In Cursor the verse notification buttons are now shown in the documented order instead of mirrored.
