@@ -61,7 +61,7 @@ npm run dev                 # open a VS Code window with the extension installed
 - **Security.** `quranradio.playerPath` and `quranradio.vlc_path` have `"scope": "machine"` so a workspace cannot inject an executable. Keep that (a unit test asserts it), and keep spawning players without a shell (`spawn` with an args array, see `src/player.ts`).
 - **Station URLs.** `src/test/unit/catalog.test.ts` holds the exact URL for every station. Changing a URL builder must keep that table byte-identical unless the change is intended.
 - **Fallbacks.** A reciter only gets an mp3quran.net fallback when it is the same recitation (same reciter and style). If none matches, the user gets a clear error, not a different recitation.
-- **Notification button order.** Cursor draws `showInformationMessage` buttons mirrored (first action on the right), verified by screenshot. `buttonsForHost` in `src/verse.ts` reverses them when `vscode.env.appName` contains "Cursor". Click handlers compare strings, so order does not matter to them. Update this if Cursor changes.
+- **Notification button order.** Cursor draws `showInformationMessage` buttons mirrored (first action on the right), verified by screenshot. `buttonsForHost` in `src/verse.ts` reverses them when `vscode.env.appName`, `uriScheme` or `appRoot` names Cursor (or "Grok Build", a Cursor build name). Click handlers compare strings, so order does not matter to them. Update this if Cursor changes.
 - **Lint.** ESLint naming rules apply to object keys too, so HTTP headers use lowercase keys (`range`).
 
 ## Adding tests

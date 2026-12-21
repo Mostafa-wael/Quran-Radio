@@ -21,7 +21,7 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
   // Shows a notification and runs `onChoice` with the pressed button; keeps the pendingSince guard and error handling in one place.
   const present = (text: string, buttons: string[], onChoice: (choice: string | undefined) => unknown): void => {
     const mine = pendingSince = Date.now();
-    vscode.window.showInformationMessage(text, ...buttonsForHost(buttons, vscode.env.appName)).then((choice) => {
+    vscode.window.showInformationMessage(text, ...buttonsForHost(buttons, vscode.env.appName, vscode.env.uriScheme, vscode.env.appRoot)).then((choice) => {
       pendingSince = 0;
       return onChoice(choice);
     }).then(undefined, (err) => {

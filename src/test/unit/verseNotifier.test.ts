@@ -80,6 +80,15 @@ describe("verse notifier", () => {
       assert.deepStrictEqual(fake.updates.map((u) => u.value), ["khatma"]);
     });
 
+    it("detects Cursor by URI scheme or install path alone", async () => {
+      for (const set of [() => { fake.uriScheme = "cursor"; }, () => { fake.appRoot = "/usr/share/cursor/resources/app"; }, () => { fake.appName = "Grok Build"; }]) {
+        fake.reset();
+        set();
+        await khatmaAt(5);
+        assert.deepStrictEqual(fake.shown[0].items, khatmaButtons().reverse());
+      }
+    });
+
     it("keeps the order in VS Code", async () => {
       await khatmaAt(5);
       assert.deepStrictEqual(fake.shown[0].items, buttonsForHost(khatmaButtons(), "Visual Studio Code"));

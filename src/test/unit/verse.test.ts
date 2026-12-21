@@ -8,6 +8,7 @@ import {
   formatVerse,
   icons,
   buttonsForHost,
+  isMirroredHost,
   khatmaButtons,
   khatmaIntro,
   ayahNumber,
@@ -238,5 +239,17 @@ describe("bundled Arabic text basmalah", () => {
       assert.deepStrictEqual(buttonsForHost(input, name), input, name);
     }
     assert.deepStrictEqual(input, ["a", "b", "c"]);
+  });
+
+  it("isMirroredHost detects Cursor by any one hint", () => {
+    assert.ok(isMirroredHost("Cursor", "vscode", "/usr/share/code/resources/app"));
+    assert.ok(isMirroredHost("Grok Build", "vscode", "/usr/share/code/resources/app"));
+    assert.ok(isMirroredHost("Visual Studio Code", "cursor", "/usr/share/code/resources/app"));
+    assert.ok(isMirroredHost("Visual Studio Code", "vscode", "/usr/share/cursor/resources/app"));
+    assert.ok(isMirroredHost(undefined, undefined, "/usr/share/cursor/resources/app"));
+    for (const name of ["Visual Studio Code", "VSCodium", "Visual Studio Code - Insiders"]) {
+      assert.ok(!isMirroredHost(name, "vscode", "/usr/share/code/resources/app"), name);
+    }
+    assert.ok(!isMirroredHost(undefined, undefined, undefined));
   });
 });
