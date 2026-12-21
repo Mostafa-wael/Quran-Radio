@@ -17,6 +17,7 @@ const expectedAtSurah2 = new Map<string, string>([
   ["Ayman Swed", "https://cdn.islamic.network/quran/audio-surah/128/ar.aymanswed/2.mp3"],
   ["Bandar Balila", "https://cdn.islamic.network/quran/audio-surah/128/ar.bandarbalila/2.mp3"],
   ["Beautiful Recitations", "https://qurango.net/radio/salma"],
+  ["Idrees Abkar", "https://cdn.mp3quran.net/audio/idrees-abkar/r1/002.mp3"],
   ["Laayoun El Kouchi", "https://cdn.islamic.network/quran/audio-surah/128/ar.laayounelkouchi/2.mp3"],
   ["Ra'ad Al-Kurdi", "https://server6.mp3quran.net/kurdi/002.mp3"],
   ["Mahmoud Khalil Al-Husary", "https://server13.mp3quran.net/husr/002.mp3"],

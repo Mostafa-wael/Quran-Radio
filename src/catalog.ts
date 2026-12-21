@@ -42,6 +42,7 @@ export const stations: Station[] = [
   islamicNetwork("Ayman Swed", "aymanswed"), // no fallback: mp3quran.net only has his Mo'lim (teaching) recording
   islamicNetwork("Bandar Balila", "bandarbalila", "https://cdn.mp3quran.net/audio/bandar-baleela/r1"),
   live("Beautiful Recitations", "https://qurango.net/radio/salma"),
+  mp3quran("Idrees Abkar", "https://cdn.mp3quran.net/audio/idrees-abkar/r1"),
   islamicNetwork("Laayoun El Kouchi", "laayounelkouchi"), // no fallback: mp3quran.net only has the Warsh rewayat
   mp3quran("Ra'ad Al-Kurdi", "https://server6.mp3quran.net/kurdi"),
   mp3quran("Mahmoud Khalil Al-Husary", "https://server13.mp3quran.net/husr"),
