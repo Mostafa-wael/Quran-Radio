@@ -7,6 +7,7 @@ import {
   formatKhatma,
   formatVerse,
   icons,
+  buttonsForHost,
   khatmaButtons,
   khatmaIntro,
   ayahNumber,
@@ -227,5 +228,15 @@ describe("bundled Arabic text basmalah", () => {
     for (const n of [6099, 6126]) {
       assert.ok(!/^بّ?ِّ?سْمِ/.test(verses[n - 1]), `ayah ${n} starts with the Basmalah`);
     }
+  });
+
+  it("buttonsForHost reverses a copy in Cursor only", () => {
+    const input = ["a", "b", "c"];
+    assert.deepStrictEqual(buttonsForHost(input, "Cursor"), ["c", "b", "a"]);
+    assert.deepStrictEqual(buttonsForHost(input, "cursor"), ["c", "b", "a"]);
+    for (const name of ["Visual Studio Code", "Visual Studio Code - Insiders", "VSCodium", ""]) {
+      assert.deepStrictEqual(buttonsForHost(input, name), input, name);
+    }
+    assert.deepStrictEqual(input, ["a", "b", "c"]);
   });
 });

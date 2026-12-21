@@ -53,6 +53,7 @@ export const fake = {
   /** Clears config, queued answers and recorded messages. Status bar items live as long as the module that created them, so they stay. */
   reset() {
     answers.length = 0;
+    fake.appName = "Visual Studio Code";
     fake.shown.length = 0;
     fake.updates.length = 0;
     fake.commands.clear();
@@ -67,6 +68,8 @@ export const fake = {
   answer(...values: unknown[]) {
     answers.push(...values);
   },
+  /** What vscode.env.appName returns. reset() restores the default. */
+  appName: "Visual Studio Code",
   shown: [] as Shown[],
   /** Every config.update call, in order. */
   updates: [] as { key: string; value: unknown; target: Target }[],
@@ -127,6 +130,7 @@ export const vscodeApi = {
   Disposable: { from: (...items: { dispose(): unknown }[]) => ({ dispose: () => items.forEach((i) => i.dispose()) }) },
   ConfigurationTarget: { Global: 1, Workspace: 2, WorkspaceFolder: 3 },
   StatusBarAlignment: { Left: 1, Right: 2 },
+  env: { get appName() { return fake.appName; } },
   window: {
     showInformationMessage: (message: string, ...rest: unknown[]) => ask("info", message, rest),
     showWarningMessage: (message: string, ...rest: unknown[]) => ask("warn", message, rest),

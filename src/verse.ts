@@ -106,6 +106,12 @@ export function randomButtons(): string[] {
   return [icons.another, icons.listen, icons.khatma];
 }
 
+/** Cursor draws notification buttons mirrored (first action on the right), so reverse them there to read in the listed order. Returns a copy. */
+export function buttonsForHost(buttons: string[], appName: string): string[] {
+  const copy = buttons.slice();
+  return /cursor/i.test(appName) ? copy.reverse() : copy;
+}
+
 /** Text of the popup that explains khatma mode, shown before switching to it. */
 export function khatmaIntro(minutes: number): string {
   const every = minutes === 1 ? "1 minute" : `${minutes} minutes`;
