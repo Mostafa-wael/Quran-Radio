@@ -150,10 +150,10 @@
     "@vscode/test-cli": "^0.0.16",
     "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^4.1.1",
-    "c8": "^11.0.0",
+    "c8": "^12.0.0",
     "eslint": "^10.17.0",
     "mocha": "^12.0.3",
-    "typescript": "~6.0",
+    "typescript": "~7.1",
     "typescript-eslint": "^8.76.0"
   },
   "overrides": {
