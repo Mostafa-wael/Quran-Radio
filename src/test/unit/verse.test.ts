@@ -231,10 +231,12 @@ describe("bundled Arabic text basmalah", () => {
     }
   });
 
-  it("buttonsForHost reverses a copy in Cursor only", () => {
+  it("buttonsForHost keeps the first button first and reverses the rest, on a copy, in Cursor only", () => {
     const input = ["a", "b", "c"];
-    assert.deepStrictEqual(buttonsForHost(input, "Cursor"), ["c", "b", "a"]);
-    assert.deepStrictEqual(buttonsForHost(input, "cursor"), ["c", "b", "a"]);
+    assert.deepStrictEqual(buttonsForHost(input, "Cursor"), ["a", "c", "b"]);
+    assert.deepStrictEqual(buttonsForHost(input, "cursor"), ["a", "c", "b"]);
+    assert.deepStrictEqual(buttonsForHost(["a"], "Cursor"), ["a"]);
+    assert.deepStrictEqual(buttonsForHost([], "Cursor"), []);
     for (const name of ["Visual Studio Code", "Visual Studio Code - Insiders", "VSCodium", ""]) {
       assert.deepStrictEqual(buttonsForHost(input, name), input, name);
     }

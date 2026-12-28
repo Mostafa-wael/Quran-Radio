@@ -60,23 +60,24 @@ describe("verse notifier", () => {
   });
 
   describe("Cursor", () => {
-    it("shows khatma buttons reversed and each still does its action", async () => {
+    // Cursor makes the first action blue and draws it on the right, so the tick stays first and the rest are reversed
+    it("shows the tick first (blue) and the other khatma buttons reversed, and each still does its action", async () => {
       for (const [button, n] of [[icons.next, 6], [icons.previous, 4]] as const) {
         fake.reset();
         fake.appName = "Cursor";
         const { state } = await khatmaAt(5, button);
-        assert.deepStrictEqual(fake.shown[0].items, khatmaButtons().reverse());
+        assert.deepStrictEqual(fake.shown[0].items, [icons.read, icons.jump, icons.listen, icons.next, icons.previous]);
         assert.strictEqual(state.data[key], n);
       }
     });
 
-    it("shows random buttons reversed and each still does its action", async () => {
+    it("shows the refresh button first (blue) and the other random buttons reversed, and each still does its action", async () => {
       fake.appName = "Cursor";
       const s = start();
       fake.answer(icons.khatma, "Switch to khatma");
       s.show();
       await fake.settle();
-      assert.deepStrictEqual(fake.shown[0].items, randomButtons().reverse());
+      assert.deepStrictEqual(fake.shown[0].items, [icons.another, icons.khatma, icons.listen]);
       assert.deepStrictEqual(fake.updates.map((u) => u.value), ["khatma"]);
     });
 
@@ -85,7 +86,7 @@ describe("verse notifier", () => {
         fake.reset();
         set();
         await khatmaAt(5);
-        assert.deepStrictEqual(fake.shown[0].items, khatmaButtons().reverse());
+        assert.deepStrictEqual(fake.shown[0].items, [icons.read, icons.jump, icons.listen, icons.next, icons.previous]);
       }
     });
 

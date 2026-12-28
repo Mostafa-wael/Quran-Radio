@@ -111,10 +111,14 @@ export function isMirroredHost(...hints: (string | undefined)[]): boolean {
   return hints.some((h) => /cursor|grok build/i.test(h ?? ""));
 }
 
-/** Reverses the buttons on a mirrored host (first action on the right) so they read in the listed order. Returns a copy. */
+/**
+ * Buttons in the order to pass to showInformationMessage. The first one is always the blue primary button, and a mirrored host
+ * (Cursor) draws the first on the right. So there the first button stays first, which keeps the tick blue, and the rest are
+ * reversed, which keeps them reading in the listed order. The first button therefore sits at the far right. Returns a copy.
+ */
 export function buttonsForHost(buttons: string[], ...hints: (string | undefined)[]): string[] {
-  const copy = buttons.slice();
-  return isMirroredHost(...hints) ? copy.reverse() : copy;
+  const [first, ...rest] = buttons;
+  return isMirroredHost(...hints) && buttons.length > 0 ? [first, ...rest.reverse()] : buttons.slice();
 }
 
 /** Text of the popup that explains khatma mode, shown before switching to it. */

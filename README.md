@@ -65,7 +65,7 @@ Open the Command Palette and type **Quran Radio**.
 
 A verse appears as a notification every hour, starting an hour after VS Code opens. To see one now, run **Quran Radio: Show a verse**. The `quranradio.verseMode` setting picks how the verse is chosen. To turn verses off, set `quranradio.verseInterval` to 0.
 
-VS Code does not show hover text on notification buttons, so the buttons are single icons and this table is the reference. Cursor draws notification buttons mirrored, so the extension detects it (by app name, URI scheme or install path) and reverses them there and you always read them in the order listed here:
+VS Code does not show hover text on notification buttons, so the buttons are single icons and this table is the reference. The first button is drawn blue. Cursor draws it on the right, so the extension detects Cursor (by app name, URI scheme or install path) and there keeps the first button (✓ or ↻) first and reverses the others, which puts it at the far right and keeps the rest reading in the order listed here. In VS Code all buttons read in this order, from left to right:
 
 | Button | Mode | What it does |
 | ------ | ---- | ------------ |
