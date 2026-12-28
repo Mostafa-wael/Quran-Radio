@@ -43,6 +43,15 @@ describe("activation", () => {
     context.subscriptions.forEach((s) => s.dispose());
   });
 
+  it("brings back the remembered radio from globalState on activation", () => {
+    const given: unknown[] = [];
+    const undo = stubExports(radio, { restoreSource: (state: unknown) => void given.push(state) });
+    activate(context);
+    undo();
+    assert.deepStrictEqual(given, [context.globalState]);
+    context.subscriptions.forEach((s) => s.dispose());
+  });
+
   it("disposing its subscriptions removes the commands and stops the reminder and verse timers", () => {
     fake.presetConfig("reminderInterval", 1);
     fake.presetConfig("verseInterval", 1);

@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Play shows "Quran Radio: connecting" in the status bar while it starts, and Stop now cancels a start that is still connecting. Pressing Play again replaces the pending start instead of starting twice.
 - Checking a stream no longer downloads the whole file when a server ignores the request for the first byte.
 
+### Changed
+
+- The radio or reciter you pick is remembered after a restart.
+
 ## [1.5.1] - 2026-12-28
 
 ### Fixed

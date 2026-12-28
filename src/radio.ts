@@ -18,7 +18,42 @@ export function currentSourceName(): string {
   return source.name;
 }
 
-let source = { name: "Amazing short Recitations", urls: ["https://qurango.net/radio/tarateel"] };
+const defaultSource = { name: "Amazing short Recitations", urls: ["https://qurango.net/radio/tarateel"] };
+let source = defaultSource;
+
+const sourceKey = "quranradio.source";
+let state: vscode.Memento | undefined;
+
+const liveSource = (name: string, url: string) => ({ name, urls: [url] });
+
+/**
+ * Called once from activate: brings back the radio or reciter picked in an earlier session.
+ * Anything missing, unknown (a station that was removed or renamed) or invalid keeps the default. Never throws.
+ */
+export function restoreSource(memento: vscode.Memento) {
+  state = memento;
+  source = defaultSource;
+  try {
+    const saved = memento.get<{ station?: unknown; surah?: unknown }>(sourceKey);
+    const station = saved && typeof saved === "object" ? stations.find((s) => s.name === saved.station) : undefined;
+    if (station?.kind === "live") {
+      source = liveSource(station.name, station.url);
+    } else if (station?.kind === "recited" && typeof saved?.surah === "number" && Number.isInteger(saved.surah) && saved.surah >= 1 && saved.surah <= 114) {
+      source = surahSource(station, saved.surah);
+    }
+  } catch (err) {
+    log(`could not restore the radio: ${err}`);
+  }
+  sourceChanged.fire();
+}
+
+async function saveSource(station: string, surah?: number) {
+  try {
+    await state?.update(sourceKey, surah === undefined ? { station } : { station, surah });
+  } catch (err) {
+    log(`could not save the radio: ${err}`);
+  }
+}
 
 const surahSource = (station: RecitedStation, n: number) => ({
   name: `${station.name} (surah ${n})`,
@@ -91,7 +126,8 @@ export async function changeRadio() {
     return;
   }
   if (station.kind === "live") {
-    source = { name: station.name, urls: [station.url] };
+    source = liveSource(station.name, station.url);
+    await saveSource(station.name);
   } else {
     const picked = await vscode.window.showQuickPick(surahs, { placeHolder: "Choose a surah" });
     const n = picked && surahNumber(picked);
@@ -99,6 +135,7 @@ export async function changeRadio() {
       return;
     }
     source = surahSource(station, n);
+    await saveSource(station.name, n);
   }
   sourceChanged.fire();
   vscode.window.showInformationMessage("Current radio is: " + station.name);

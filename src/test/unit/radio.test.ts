@@ -4,7 +4,7 @@ import https = require("https"); // not `import * as`: that copy has getters and
 import { categories, liveStations, reciters, surahs } from "../../catalog";
 import * as config from "../../config";
 import * as player from "../../player";
-import { currentSourceName, changeRadio, onSourceChange, playAyah, playStream, stopStream } from "../../radio";
+import { currentSourceName, changeRadio, onSourceChange, playAyah, playStream, restoreSource, stopStream } from "../../radio";
 import { fake } from "./helpers/fakeVscode";
 import { stubExports } from "./helpers/stub";
 
@@ -165,6 +165,84 @@ describe("radio flows", () => {
       await changeRadio();
       assert.strictEqual(currentSourceName(), `${alafasy.name} (surah 1)`);
       assert.deepStrictEqual(world.calls.map((c) => c.args), [[alafasy.url(1)]]);
+    });
+  });
+
+  describe("remembering the pick", () => {
+    const asMemento = (state: ReturnType<typeof fake.globalState>) => state as unknown as Parameters<typeof restoreSource>[0];
+    const defaultName = "Amazing short Recitations";
+    const key = "quranradio.source";
+
+    it("a live pick is saved by station name only", async () => {
+      const state = fake.globalState();
+      restoreSource(asMemento(state));
+      fake.answer(categories.live, liveStations()[0].name);
+      await changeRadio();
+      assert.deepStrictEqual(state.data[key], { station: liveStations()[0].name });
+    });
+
+    it("a reciter pick is saved with its surah", async () => {
+      const state = fake.globalState();
+      restoreSource(asMemento(state));
+      fake.answer(categories.recited, alafasy.name, surahs[17]);
+      await changeRadio();
+      assert.deepStrictEqual(state.data[key], { station: alafasy.name, surah: 18 });
+    });
+
+    it("cancelling saves nothing, and a failed save does not break the pick", async () => {
+      const state = fake.globalState();
+      restoreSource(asMemento(state));
+      fake.answer(undefined);
+      await changeRadio();
+      assert.deepStrictEqual(state.data, {});
+      state.failNext();
+      fake.answer(categories.live, liveStations()[0].name);
+      await changeRadio();
+      assert.strictEqual(currentSourceName(), liveStations()[0].name);
+    });
+
+    it("a saved live radio is restored, announced to the status bar and is what Play plays", async () => {
+      const live = liveStations()[1];
+      let changes = 0;
+      const sub = onSourceChange(() => changes++);
+      restoreSource(asMemento(fake.globalState({ [key]: { station: live.name } })));
+      sub.dispose();
+      assert.strictEqual(changes, 1);
+      assert.strictEqual(currentSourceName(), live.name);
+      await playStream();
+      assert.deepStrictEqual(world.calls.map((c) => c.args), [[live.url]]);
+    });
+
+    it("a saved reciter and surah are restored and played", async () => {
+      restoreSource(asMemento(fake.globalState({ [key]: { station: alafasy.name, surah: 36 } })));
+      assert.strictEqual(currentSourceName(), `${alafasy.name} (surah 36)`);
+      await playStream();
+      assert.deepStrictEqual(world.calls.map((c) => c.args), [[alafasy.url(36)]]);
+    });
+
+    const bad: [string, unknown][] = [
+      ["nothing saved", undefined],
+      ["an unknown station", { station: "Removed Station", surah: 1 }],
+      ["a reciter without a surah", { station: alafasy.name }],
+      ["surah 0", { station: alafasy.name, surah: 0 }],
+      ["surah 115", { station: alafasy.name, surah: 115 }],
+      ["a fractional surah", { station: alafasy.name, surah: 1.5 }],
+      ["a surah as text", { station: alafasy.name, surah: "2" }],
+      ["a string", "garbage"],
+      ["a number", 42],
+      ["null", null],
+    ];
+    for (const [what, value] of bad) {
+      it(`${what} keeps the default`, () => {
+        restoreSource(asMemento(fake.globalState({ [key]: { station: liveStations()[1].name } })));
+        restoreSource(asMemento(fake.globalState({ [key]: value })));
+        assert.strictEqual(currentSourceName(), defaultName);
+      });
+    }
+
+    it("a state that throws on read keeps the default", () => {
+      restoreSource({ get: () => { throw new Error("broken"); }, update: () => Promise.resolve() } as never);
+      assert.strictEqual(currentSourceName(), defaultName);
     });
   });
 
