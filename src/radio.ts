@@ -10,9 +10,10 @@ export function setLog(fn: (msg: string) => void) {
 }
 
 // What play() plays. Every source is probed before the player starts.
-const sourceChanged = new vscode.EventEmitter<void>();
+let sourceChanged: vscode.EventEmitter<void> | undefined;
+const changed = () => (sourceChanged ??= new vscode.EventEmitter<void>());
 /** Fires when the user picks another radio or reciter. */
-export const onSourceChange = sourceChanged.event;
+export const onSourceChange: vscode.Event<void> = (listener, thisArgs, disposables) => changed().event(listener, thisArgs, disposables);
 /** Name of the station or recitation Play will start. */
 export function currentSourceName(): string {
   return source.name;
@@ -29,8 +30,9 @@ const liveSource = (name: string, url: string) => ({ name, urls: [url] });
 /**
  * Called once from activate: brings back the radio or reciter picked in an earlier session.
  * Anything missing, unknown (a station that was removed or renamed) or invalid keeps the default. Never throws.
+ * The returned Disposable releases the source-change emitter.
  */
-export function restoreSource(memento: vscode.Memento) {
+export function restoreSource(memento: vscode.Memento): vscode.Disposable {
   state = memento;
   source = defaultSource;
   try {
@@ -44,7 +46,13 @@ export function restoreSource(memento: vscode.Memento) {
   } catch (err) {
     log(`could not restore the radio: ${err}`);
   }
-  sourceChanged.fire();
+  changed().fire();
+  return {
+    dispose: () => {
+      sourceChanged?.dispose();
+      sourceChanged = undefined;
+    },
+  };
 }
 
 async function saveSource(station: string, surah?: number) {
@@ -137,9 +145,8 @@ export async function changeRadio() {
     source = surahSource(station, n);
     await saveSource(station.name, n);
   }
-  sourceChanged.fire();
+  changed().fire();
   vscode.window.showInformationMessage("Current radio is: " + station.name);
-  await stopStream();
   await playStream();
 }
 

@@ -45,7 +45,7 @@ describe("activation", () => {
 
   it("brings back the remembered radio from globalState on activation", () => {
     const given: unknown[] = [];
-    const undo = stubExports(radio, { restoreSource: (state: unknown) => void given.push(state) });
+    const undo = stubExports(radio, { restoreSource: (state: unknown) => (given.push(state), { dispose: () => undefined }) });
     activate(context);
     undo();
     assert.deepStrictEqual(given, [context.globalState]);

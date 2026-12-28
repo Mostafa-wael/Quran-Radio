@@ -40,6 +40,9 @@ const stubs = () => [
   stubExports(config, { getPlayer: () => (world.installed ? { player: vlc, command: "/bin/vlc" } : undefined) }),
   stubExports(player, {
     play: (command: string, args: string[], events: player.PlayerEvents, overlay = false) => {
+      if (world.playing && !overlay) {
+        world.stopped++; // the real play() stops the current player first
+      }
       world.calls.push({ command, args, events, overlay });
       world.playing = true;
       return {};
@@ -146,7 +149,7 @@ describe("radio flows", () => {
       });
     }
 
-    it("a live radio becomes the source, is announced, and plays after stopping the old one", async () => {
+    it("a live radio becomes the source, is announced, and plays", async () => {
       const live = liveStations()[0];
       let changes = 0;
       const sub = onSourceChange(() => changes++);
@@ -156,8 +159,25 @@ describe("radio flows", () => {
       assert.strictEqual(currentSourceName(), live.name);
       assert.strictEqual(changes, 1);
       assert.deepStrictEqual(messages("info"), [`Current radio is: ${live.name}`]);
-      assert.strictEqual(world.stopped, 1);
       assert.deepStrictEqual(world.calls.map((c) => c.args), [[live.url]]);
+    });
+
+    it("changing radio while playing replaces the player: the old one is stopped by play, one is left running", async () => {
+      await playStream();
+      fake.answer(categories.live, liveStations()[1].name);
+      await changeRadio();
+      assert.strictEqual(world.calls.length, 2);
+      assert.strictEqual(world.stopped, 1);
+      assert.strictEqual(world.playing, true);
+      assert.deepStrictEqual(world.calls[1].args, [liveStations()[1].url]);
+    });
+
+    it("changing radio while a start is still connecting supersedes it", async () => {
+      const pending = playStream();
+      fake.answer(categories.live, liveStations()[1].name);
+      await changeRadio();
+      await pending;
+      assert.deepStrictEqual(world.calls.map((c) => c.args), [[liveStations()[1].url]]);
     });
 
     it("a reciter and surah play that surah and name it", async () => {
@@ -198,6 +218,16 @@ describe("radio flows", () => {
       state.failNext();
       fake.answer(categories.live, liveStations()[0].name);
       await changeRadio();
+      assert.strictEqual(currentSourceName(), liveStations()[0].name);
+    });
+
+    it("disposing what restoreSource returns releases the change emitter, and later picks still work", async () => {
+      let changes = 0;
+      onSourceChange(() => changes++);
+      restoreSource(asMemento(fake.globalState())).dispose();
+      fake.answer(categories.live, liveStations()[0].name);
+      await changeRadio();
+      assert.strictEqual(changes, 1, "only the restore fired it; the disposed emitter drops the listener");
       assert.strictEqual(currentSourceName(), liveStations()[0].name);
     });
 
@@ -266,7 +296,7 @@ describe("radio flows", () => {
       fake.answer("Keep playing");
       await playAyah(1);
       assert.strictEqual(world.calls.length, 0);
-      assert.strictEqual(world.stopped, 1, "only the stop from the setup");
+      assert.strictEqual(world.stopped, 0, "nothing was stopped");
     });
 
     it("when the radio cannot be paused, 'Stop and listen' plays the verse", async () => {
