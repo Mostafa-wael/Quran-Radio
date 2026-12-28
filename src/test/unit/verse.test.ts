@@ -2,7 +2,7 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { ayahCounts } from "../../catalog";
+import { ayahCounts, surahs, surahsArabic } from "../../catalog";
 import {
   formatKhatma,
   formatVerse,
@@ -65,8 +65,12 @@ describe("bundled data", () => {
 });
 
 describe("formatVerse", () => {
+  it("has an Arabic name for every surah", () => {
+    assert.strictEqual(surahsArabic.length, surahs.length);
+    assert.ok(surahsArabic.every((n) => /^[\u0600-\u06FF ]+$/.test(n)));
+  });
   it("formats Arabic only", () => {
-    assert.strictEqual(formatVerse(262, "نص"), "﴾نص﴿ (Al-Baqarah 2:255)");
+    assert.strictEqual(formatVerse(262, "نص"), "﴾نص﴿ (البقرة 2:255)");
   });
   it("formats English without the Arabic brackets", () => {
     assert.strictEqual(formatVerse(1, "text", "english"), "text (Al-Fatihah 1:1)");
@@ -144,7 +148,7 @@ describe("khatma helpers", () => {
   });
 
   it("formatKhatma prefixes the Basmalah when needed", () => {
-    assert.ok(formatKhatma(8, fakeVerses, "arabic").startsWith("﴾t0﴿ ﴾t7﴿ (Al-Baqarah 2:1)"));
+    assert.ok(formatKhatma(8, fakeVerses, "arabic").startsWith("﴾t0﴿ ﴾t7﴿ (البقرة 2:1)"));
     assert.strictEqual(formatKhatma(9, fakeVerses, "arabic"), formatVerse(9, fakeVerses[8], "arabic"));
     assert.strictEqual(formatKhatma(8, fakeVerses, "english"), `t0 ${formatVerse(8, "t7", "english")}`);
   });
