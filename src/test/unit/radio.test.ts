@@ -4,7 +4,7 @@ import https = require("https"); // not `import * as`: that copy has getters and
 import { categories, liveStations, reciters, surahs } from "../../catalog";
 import * as config from "../../config";
 import * as player from "../../player";
-import { currentSourceName, changeRadio, onSourceChange, playAyah, playStream } from "../../radio";
+import { currentSourceName, changeRadio, onSourceChange, playAyah, playStream, stopStream } from "../../radio";
 import { fake } from "./helpers/fakeVscode";
 import { stubExports } from "./helpers/stub";
 
@@ -16,18 +16,19 @@ interface PlayCall {
 }
 
 /** World state the stubs read: set it per test. `play` records into `calls`. */
-const world = { online: true, audible: true, installed: true, playing: false, canSuspend: true, suspended: false, calls: [] as PlayCall[], resumed: 0, stopped: 0 };
+const world = { online: true, audible: true, installed: true, playing: false, canSuspend: true, suspended: false, calls: [] as PlayCall[], resumed: 0, stopped: 0, requested: [] as string[] };
 
-function fakeGet(_url: string, a: unknown, b?: unknown) {
+function fakeGet(url: string, a: unknown, b?: unknown) {
+  world.requested.push(url);
   const cb = (typeof a === "function" ? a : b) as (res: unknown) => void;
-  const probe = typeof a !== "function"; // servesAudio sends options (a range header); the connectivity check does not
+  const probe = typeof a !== "function";
   const req = Object.assign(new EventEmitter(), { setTimeout: () => req, destroy: () => undefined });
   setImmediate(() => {
     if (!world.online) {
       req.emit("error", new Error("offline"));
     } else {
       // eslint-disable-next-line @typescript-eslint/naming-convention -- a real HTTP header name
-      cb({ statusCode: probe && !world.audible ? 416 : 200, headers: { "content-type": "audio/mpeg" }, resume: () => undefined });
+      cb({ statusCode: probe && !world.audible ? 416 : 200, headers: { "content-type": "audio/mpeg" }, destroy: () => undefined });
     }
   });
   return req;
@@ -73,17 +74,37 @@ describe("radio flows", () => {
   let restore: (() => void)[] = [];
   beforeEach(() => {
     fake.reset();
-    Object.assign(world, { online: true, audible: true, installed: true, playing: false, canSuspend: true, suspended: false, calls: [], resumed: 0, stopped: 0 });
+    Object.assign(world, { online: true, audible: true, installed: true, playing: false, canSuspend: true, suspended: false, calls: [], resumed: 0, stopped: 0, requested: [] });
     restore = stubs();
   });
   afterEach(() => restore.forEach((r) => r()));
 
   describe("play", () => {
-    it("offline says so and starts nothing", async () => {
+    it("probes the live radio itself and never contacts a connectivity-check site", async () => {
+      await playStream();
+      assert.strictEqual(world.calls.length, 1);
+      assert.deepStrictEqual(world.requested, ["https://qurango.net/radio/tarateel"]);
+      assert.ok(!world.requested.some((u) => u.includes("detectportal")));
+    });
+
+    it("an unreachable live radio shows one error and starts nothing", async () => {
       world.online = false;
       await playStream();
-      assert.deepStrictEqual(messages("info"), ["Can't play, no internet connection."]);
+      assert.deepStrictEqual(messages("error"), [`Quran Radio: can't reach "${currentSourceName()}". Check your internet connection, or pick another radio or reciter.`]);
       assert.strictEqual(world.calls.length, 0);
+    });
+
+    it("Stop while connecting cancels the start", async () => {
+      const started = playStream();
+      await stopStream();
+      await started;
+      assert.strictEqual(world.calls.length, 0);
+      assert.deepStrictEqual(messages("error"), []);
+    });
+
+    it("a second Play replaces the first, so only one player starts", async () => {
+      await Promise.all([playStream(), playStream()]);
+      assert.strictEqual(world.calls.length, 1);
     });
 
     it("with no player installed tells the user what to install", async () => {
@@ -99,12 +120,12 @@ describe("radio flows", () => {
       assert.ok(/could not start VLC at "\/bin\/vlc" \(ENOENT\)/.test(messages("error")[0]));
     });
 
-    it("a recorded surah nobody serves shows 'isn't available' instead of playing", async () => {
+    it("a recorded surah nobody serves shows an error instead of playing", async () => {
       fake.answer(categories.recited, alafasy.name, surahs[0]);
       world.audible = false;
       await changeRadio();
       assert.strictEqual(world.calls.length, 0);
-      assert.ok(/isn't available right now/.test(messages("error")[0]));
+      assert.ok(/can't reach/.test(messages("error")[0]));
     });
   });
 

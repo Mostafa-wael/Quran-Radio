@@ -11,6 +11,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A verse interval below 1 minute (such as 0.01) now counts as 1 minute, so notifications cannot flood the screen.
 - The reminder interval can no longer be set below 0 in the settings UI.
 - Dismissing an older verse notification no longer lets a new one stack on top of a newer one that is still open.
+- Play no longer checks a third-party website first. It checks the radio or surah itself, so a live radio that is down now shows a clear message instead of failing silently.
+- Play shows "Quran Radio: connecting" in the status bar while it starts, and Stop now cancels a start that is still connecting. Pressing Play again replaces the pending start instead of starting twice.
+- Checking a stream no longer downloads the whole file when a server ignores the request for the first byte.
 
 ## [1.5.1] - 2026-12-28
 

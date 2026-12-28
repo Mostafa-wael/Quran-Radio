@@ -134,6 +134,7 @@ export const vscodeApi = {
   Disposable: { from: (...items: { dispose(): unknown }[]) => ({ dispose: () => items.forEach((i) => i.dispose()) }) },
   ConfigurationTarget: { Global: 1, Workspace: 2, WorkspaceFolder: 3 },
   StatusBarAlignment: { Left: 1, Right: 2 },
+  ProgressLocation: { SourceControl: 1, Window: 10, Notification: 15 },
   env: {
     get appName() { return fake.appName; },
     get uriScheme() { return fake.uriScheme; },
@@ -176,6 +177,8 @@ export const vscodeApi = {
       fake.statusItems.push(item);
       return item;
     },
+    withProgress: (_options: unknown, task: (progress: unknown, token: unknown) => Thenable<unknown>) =>
+      task({ report: () => undefined }, { isCancellationRequested: false, onCancellationRequested: () => ({ dispose: () => undefined }) }),
     createOutputChannel: () => ({ appendLine: () => undefined, dispose: () => undefined }),
   },
   workspace: {

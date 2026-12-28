@@ -111,13 +111,9 @@ The two path settings can only be set in your user settings, not in a workspace,
 
 Install VLC, mpv, ffplay or mpg123 (see [Requirements](#requirements)). If it is installed somewhere unusual, set `quranradio.playerPath` to its full path.
 
-### "Can't play, no internet connection"
+### "Can't reach ..."
 
-Check your connection and press play again.
-
-### "Isn't available right now"
-
-The audio server has no file for that surah. Pick another surah or reciter with **Quran Radio: Change radio or reciter**.
+The radio or surah did not answer. Check your connection and press play again, or pick another radio, surah or reciter with **Quran Radio: Change radio or reciter**. A surah can also be missing on the audio server.
 
 ### "Listen to this verse" does nothing or says it is not available
 
