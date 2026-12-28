@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-28
+
 ### Fixed
 
 - In Cursor the highlighted (blue) button on the verse notification is now the main one, the tick (✓) in khatma mode and ↻ in random mode, instead of the last button. In Cursor the tick now sits at the far right, and the other buttons keep their order.
