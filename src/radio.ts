@@ -1,5 +1,4 @@
 import * as vscode from "vscode";
-import { get as fetch } from "https";
 import { RecitedStation, categories, liveStations, reciters, stations, surahs, surahNumber } from "./catalog";
 import { getPlayer } from "./config";
 import { isPlaying, isSuspended, play, resume, stop, suspend } from "./player";
@@ -10,7 +9,7 @@ export function setLog(fn: (msg: string) => void) {
   log = fn;
 }
 
-// What play() plays. Live radios stream without a check; recorded surahs are checked first.
+// What play() plays. Every source is probed before the player starts.
 const sourceChanged = new vscode.EventEmitter<void>();
 /** Fires when the user picks another radio or reciter. */
 export const onSourceChange = sourceChanged.event;
@@ -19,28 +18,15 @@ export function currentSourceName(): string {
   return source.name;
 }
 
-let source = { name: "Amazing short Recitations", live: true, urls: ["https://qurango.net/radio/tarateel"] };
+let source = { name: "Amazing short Recitations", urls: ["https://qurango.net/radio/tarateel"] };
 
 const surahSource = (station: RecitedStation, n: number) => ({
   name: `${station.name} (surah ${n})`,
-  live: false,
   urls: station.fallbackUrl ? [station.url(n), station.fallbackUrl(n)] : [station.url(n)],
 });
 
-/** Resolves false on any error or after 5s, never rejects. */
-function hasConnection(): Promise<boolean> {
-  return new Promise((resolve) => {
-    const req = fetch("https://detectportal.firefox.com/success.txt", (res) => {
-      res.resume(); // drain so the socket is released
-      resolve(res.statusCode === 200);
-    });
-    req.setTimeout(5000, () => {
-      req.destroy();
-      resolve(false);
-    });
-    req.on("error", () => resolve(false));
-  });
-}
+/** Bumped by every start and every stop, so a start that is no longer the latest knows to give up. */
+let startId = 0;
 
 /** Command: quranradio.play */
 export async function playStream() {
@@ -49,10 +35,7 @@ export async function playStream() {
 
 /** Plays `source`. With `overlay`, what is playing is paused and resumes when this ends. `onEnd` runs when it ends, however it ends. */
 async function start(overlay: boolean, onEnd?: () => void) {
-  if (!(await hasConnection())) {
-    vscode.window.showInformationMessage("Can't play, no internet connection.");
-    return;
-  }
+  const id = ++startId;
   const resolved = getPlayer();
   if (!resolved) {
     vscode.window.showErrorMessage(
@@ -61,27 +44,35 @@ async function start(overlay: boolean, onEnd?: () => void) {
     return;
   }
   const { player, command } = resolved;
-  const url = source.live ? source.urls[0] : await firstPlayable(source.urls);
-  log(url ? `source: ${url}` : `no playable source for "${source.name}"`);
-  if (!url) {
-    vscode.window.showErrorMessage(`Quran Radio: "${source.name}" isn't available right now. Pick another surah or reciter.`);
-    return;
-  }
-  log(`play ${url} with ${player.name} at "${command}"`);
-  play(command, player.args(url), {
-    log,
-    onEnd,
-    onError: (err) => {
-      vscode.window.showErrorMessage(
-        `Quran Radio: could not start ${player.name} at "${command}" (${err.message}). Install ${player.name} or set "quranradio.playerPath" in your user settings.`
-      );
-    },
-  }, overlay);
+  const { name, urls } = source;
+  await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: "Quran Radio: connecting" }, async () => {
+    const url = await firstPlayable(urls);
+    if (id !== startId) {
+      log(`start of "${name}" cancelled`);
+      return;
+    }
+    log(url ? `source: ${url}` : `no playable source for "${name}"`);
+    if (!url) {
+      vscode.window.showErrorMessage(`Quran Radio: can't reach "${name}". Check your internet connection, or pick another radio or reciter.`);
+      return;
+    }
+    log(`play ${url} with ${player.name} at "${command}"`);
+    play(command, player.args(url), {
+      log,
+      onEnd,
+      onError: (err) => {
+        vscode.window.showErrorMessage(
+          `Quran Radio: could not start ${player.name} at "${command}" (${err.message}). Install ${player.name} or set "quranradio.playerPath" in your user settings.`
+        );
+      },
+    }, overlay);
+  });
 }
 
 /** Command: quranradio.stop. Only stops the player this extension started. */
 export async function stopStream() {
   log("stop");
+  startId++; // cancels a start that is still connecting
   stop();
 }
 
@@ -100,7 +91,7 @@ export async function changeRadio() {
     return;
   }
   if (station.kind === "live") {
-    source = { name: station.name, live: true, urls: [station.url] };
+    source = { name: station.name, urls: [station.url] };
   } else {
     const picked = await vscode.window.showQuickPick(surahs, { placeHolder: "Choose a surah" });
     const n = picked && surahNumber(picked);
@@ -142,7 +133,7 @@ export async function playAyah(n: number) {
     }
   }
   const previous = source;
-  const ayah = { name: `${station.name} (ayah ${n})`, live: false, urls: [station.ayahUrl(n)] };
+  const ayah = { name: `${station.name} (ayah ${n})`, urls: [station.ayahUrl(n)] };
   const restore = () => {
     if (source === ayah) {
       source = previous; // so Play afterwards replays what you had, not this ayah

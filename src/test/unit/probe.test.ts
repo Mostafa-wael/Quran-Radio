@@ -42,6 +42,25 @@ describe("servesAudio", () => {
   it("rejects an empty file (HTTP 416, like the broken CDN files)", async () => assert.strictEqual(await servesAudio(`${base}/empty`), false));
   it("accepts a redirect, since VLC follows it", async () => assert.strictEqual(await servesAudio(`${base}/redirect`), true));
   it("rejects content that isn't audio", async () => assert.strictEqual(await servesAudio(`${base}/html`), false));
+  it("closes the connection after the headers instead of reading the body", async () => {
+    let closedEarly = false;
+    // a server that ignores Range and streams a big body
+    const big = http.createServer((_req, res) => {
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.writeHead(200);
+      const timer = setInterval(() => res.write("x".repeat(1024)), 5);
+      res.on("close", () => { clearInterval(timer); closedEarly = true; });
+    });
+    await new Promise<void>((r) => big.listen(0, "127.0.0.1", r));
+    try {
+      assert.strictEqual(await servesAudio(`http://127.0.0.1:${(big.address() as AddressInfo).port}/`), true);
+      await new Promise((r) => setTimeout(r, 100));
+      assert.ok(closedEarly, "server saw the connection close");
+    } finally {
+      big.closeAllConnections();
+      big.close();
+    }
+  });
   it("gives up after the timeout", async () => assert.strictEqual(await servesAudio(`${base}/hang`, 200), false));
   it("rejects an unreachable host", async () => assert.strictEqual(await servesAudio("http://127.0.0.1:1/x"), false));
 });
