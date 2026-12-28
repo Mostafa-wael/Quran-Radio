@@ -22,7 +22,9 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
   const present = (text: string, buttons: string[], onChoice: (choice: string | undefined) => unknown): void => {
     const mine = pendingSince = Date.now();
     vscode.window.showInformationMessage(text, ...buttonsForHost(buttons, vscode.env.appName, vscode.env.uriScheme, vscode.env.appRoot)).then((choice) => {
-      pendingSince = 0;
+      if (pendingSince === mine) { // an older notification closing must not clear a newer one's guard
+        pendingSince = 0;
+      }
       return onChoice(choice);
     }).then(undefined, (err) => {
       if (pendingSince === mine) { // not replaced by a newer notification
@@ -83,6 +85,16 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
     return choice ? ayahNumber(surah, choice.ayah) : undefined;
   };
 
+  // Saves the ayah after `n` and says so when the Quran wraps around; returns that ayah.
+  const advance = async (n: number): Promise<number> => {
+    const next = stepAyah(n, 1);
+    await savePosition(next.n);
+    if (next.wrapped) {
+      vscode.window.showInformationMessage("You finished the Quran. Starting again from Al-Fatiha.");
+    }
+    return next.n;
+  };
+
   const showKhatma = (n: number): void => {
     const data = loadText();
     if (!data) {
@@ -91,19 +103,9 @@ export function startVerseNotifier(context: vscode.ExtensionContext, log: (msg: 
     }
     present(formatKhatma(n, data.verses, data.language), khatmaButtons(), async (choice) => {
       if (choice === icons.read) {
-        const next = stepAyah(n, 1);
-        await savePosition(next.n);
-        if (next.wrapped) {
-          vscode.window.showInformationMessage("You finished the Quran. Starting again from Al-Fatiha.");
-        }
-        // done reading: the notification closes, the next ayah comes at the next timer tick
+        await advance(n); // done reading: the notification closes, the next ayah comes at the next timer tick
       } else if (choice === icons.next) {
-        const next = stepAyah(n, 1);
-        await savePosition(next.n);
-        if (next.wrapped) {
-          vscode.window.showInformationMessage("You finished the Quran. Starting again from Al-Fatiha.");
-        }
-        showKhatma(next.n);
+        showKhatma(await advance(n));
       } else if (choice === icons.previous) {
         const prev = stepAyah(n, -1);
         await savePosition(prev.n);

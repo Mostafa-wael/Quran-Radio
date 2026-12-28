@@ -95,7 +95,7 @@ Open **Settings** (<kbd>Ctrl</kbd> + <kbd>,</kbd>) and search for `quranradio`.
 
 | Setting | Values | Default | What it does |
 | ------- | ------ | ------- | ------------ |
-| `quranradio.verseInterval` | minutes, such as `15`, `30`, `60`, `120`; `0` is off | `60` | Time between verses, in both modes. |
+| `quranradio.verseInterval` | minutes, such as `15`, `30`, `60`, `120`; minimum 1 when on; `0` is off | `60` | Time between verses, in both modes. |
 | `quranradio.verseLanguage` | `arabic`, `english` | `arabic` | Language of the verse. |
 | `quranradio.verseMode` | `random`, `khatma` | `random` | `random` shows a random verse. `khatma` shows the Quran in order, one ayah at a time. |
 | `quranradio.reminderInterval` | hours, such as `1`, `2`, `4`; `0` is off | `0` | Time between reminders to listen to the Quran. No reminder while the radio is playing, and they do not stack up. |

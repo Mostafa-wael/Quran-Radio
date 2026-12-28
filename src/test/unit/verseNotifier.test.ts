@@ -270,6 +270,20 @@ describe("verse notifier", () => {
       assert.deepStrictEqual(counts, [1, 1, 1, 1, 2]);
     });
 
+    it("closing an older verse does not clear the guard of a newer one still open", async () => {
+      const s = start({ interval: 1 });
+      let closeA!: () => void;
+      fake.answer(new Promise<undefined>((r) => (closeA = () => r(undefined))), neverAnswered());
+      s.show(); // A
+      mock.timers.tick(1000);
+      s.show(); // B, still open
+      closeA();
+      await fake.settle();
+      assert.strictEqual(messages().length, 2);
+      mock.timers.tick(minute); // the interval fires while B is open
+      assert.strictEqual(messages().length, 2);
+    });
+
     it("follows the verseInterval setting without a restart", async () => {
       start({ interval: 0 });
       await fake.setConfig("verseInterval", 2);
