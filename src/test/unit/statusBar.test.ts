@@ -13,9 +13,10 @@ describe("status bar", () => {
   let pushSource: () => void;
   let unsubscribed: number;
   let restore: () => void;
-  const [play, change] = [() => fake.statusItems[0], () => fake.statusItems[1]]; // created once, when the module loads
+  const [play, change] = [() => fake.statusItems[0], () => fake.statusItems[1]]; // the two items showStatusBar creates
 
   beforeEach(() => {
+    fake.reset();
     state = "stopped";
     name = "Amazing short Recitations";
     unsubscribed = 0;
@@ -63,6 +64,14 @@ describe("status bar", () => {
     pushSource();
     assert.strictEqual(play().tooltip, "Click to play Mashary Rashid Alafasy (surah 1).");
     bar.dispose();
+  });
+
+  it("creates nothing on import, only when shown, and disposing hides both items", () => {
+    assert.strictEqual(fake.statusItems.length, 0);
+    const bar = showStatusBar();
+    assert.strictEqual(fake.statusItems.length, 2);
+    bar.dispose();
+    assert.deepStrictEqual([play().visible, change().visible], [false, false]);
   });
 
   it("dispose unsubscribes from the player and the station", () => {

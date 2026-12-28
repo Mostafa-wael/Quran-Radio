@@ -27,6 +27,9 @@ class EventEmitter<T> {
     this.listeners.add(fn);
     return { dispose: () => this.listeners.delete(fn) };
   };
+  dispose() {
+    this.listeners.clear();
+  }
   fire(e: T) {
     [...this.listeners].forEach((fn) => fn(e));
   }
@@ -50,7 +53,7 @@ function ask(kind: Shown["kind"], message: string, rest: unknown[]): Promise<unk
 
 /** Control object for tests. Call fake.reset() in beforeEach. */
 export const fake = {
-  /** Clears config, queued answers and recorded messages. Status bar items live as long as the module that created them, so they stay. */
+  /** Clears config, queued answers and recorded messages. Also forgets the status bar items. */
   reset() {
     answers.length = 0;
     fake.appName = "Visual Studio Code";
@@ -59,6 +62,7 @@ export const fake = {
     fake.shown.length = 0;
     fake.updates.length = 0;
     fake.commands.clear();
+    fake.statusItems.length = 0;
     for (const k of Object.keys(globalValues)) {
       delete globalValues[k];
     }
