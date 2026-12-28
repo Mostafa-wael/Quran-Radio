@@ -1,5 +1,5 @@
 import * as fs from "fs";
-import { ayahCounts, surahs } from "./catalog";
+import { ayahCounts, surahs, surahsArabic } from "./catalog";
 
 export const totalAyat = 6236;
 
@@ -67,10 +67,10 @@ export function loadVerses(file: string, log: (msg: string) => void = () => unde
   }
 }
 
-/** ﴾text﴿ (Al-Baqarah 2:255) for Arabic (same bracket order as the reminder), or text (Al-Baqarah 2:255) for English. */
+/** ﴾text﴿ (البقرة 2:255) for Arabic (same bracket order as the reminder), or text (Al-Baqarah 2:255) for English. */
 export function formatVerse(n: number, text: string, language: "arabic" | "english" = "arabic"): string {
   const { surah, ayah } = locate(n);
-  const ref = `(${surahs[surah - 1]} ${surah}:${ayah})`;
+  const ref = `(${(language === "arabic" ? surahsArabic : surahs)[surah - 1]} ${surah}:${ayah})`;
   return language === "arabic" ? `﴾${text}﴿ ${ref}` : `${text} ${ref}`;
 }
 
