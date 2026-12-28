@@ -25,7 +25,7 @@ Listen to Quran radio and recitations without leaving VS Code, and get a verse e
 
 - Play live Quran radio stations, or pick a reciter and a surah.
 - Start and stop from the Quran Radio button in the status bar. Its tooltip shows what is playing.
-- Change the radio or reciter from the ▾ button next to it.
+- Change the radio or reciter from the ▾ button next to it. Your pick is remembered after a restart.
 - Get a verse as a notification every hour, in Arabic or English, either random or in order to read the whole Quran (khatma), where you can jump to any surah and ayah and keep your place. It works offline.
 - Turn on an optional reminder to listen to the Quran. It stays quiet while the radio is playing and does not stack up if you ignore it.
 

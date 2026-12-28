@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { commands } from "./commands";
-import { changeRadio, playStream, setLog, stopStream } from "./radio";
+import { changeRadio, playStream, restoreSource, setLog, stopStream } from "./radio";
 import { startReminder } from "./reminder";
 import { showStatusBar } from "./statusBar";
 import { startVerseNotifier } from "./verseNotifier";
@@ -9,6 +9,7 @@ export function activate(context: vscode.ExtensionContext) {
   const channel = vscode.window.createOutputChannel("Quran Radio");
   const log = (msg: string) => channel.appendLine(`${new Date().toISOString()} ${msg}`);
   setLog(log);
+  restoreSource(context.globalState);
   const verses = startVerseNotifier(context, log);
   context.subscriptions.push(
     channel,
