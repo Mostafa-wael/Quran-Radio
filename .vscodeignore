@@ -17,3 +17,7 @@ scripts/**
 RELEASING.md
 release-notes.md
 .vscode-test.e2e.mjs
+AGENTS.md
+.c8rc.json
+.mocharc*.json
+coverage/**

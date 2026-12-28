@@ -86,10 +86,11 @@
         "quranradio.reminderInterval": {
           "description": "Hours between reminders to listen to the Quran. For example 1, 2 or 4. Set to 0 to turn reminders off. No reminder is shown while the radio is playing.",
           "type": "number",
+          "minimum": 0,
           "default": 0
         },
         "quranradio.verseInterval": {
-          "description": "Minutes between verse notifications. For example 15, 30, 60 or 120. Set to 0 to turn them off.",
+          "description": "Minutes between verse notifications. For example 15, 30, 60 or 120. Minimum 1 when on (smaller values count as 1). Set to 0 to turn them off.",
           "type": "number",
           "minimum": 0,
           "default": 60

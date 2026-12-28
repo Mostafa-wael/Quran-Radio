@@ -59,7 +59,6 @@ export const stations: Station[] = [
   islamicNetwork("Yasser Salama", "yassersalama", "https://cdn.mp3quran.net/audio/yasser-salama/r1"),
 ];
 
-/** Surah names in mushaf order: surahs[0] is surah 1. */
 export const liveStations = (): LiveStation[] => stations.filter((s): s is LiveStation => s.kind === "live");
 export const reciters = (): RecitedStation[] => stations.filter((s): s is RecitedStation => s.kind === "recited");
 
@@ -69,6 +68,7 @@ export const categories = {
   recited: { label: "$(book) Recitations by reciter", description: "Pick a reciter, then a surah" },
 };
 
+/** Surah names in mushaf order: surahs[0] is surah 1. */
 export const surahs = [
   "Al-Fatihah",
   "Al-Baqarah",

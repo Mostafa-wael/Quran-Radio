@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- A verse interval below 1 minute (such as 0.01) now counts as 1 minute, so notifications cannot flood the screen.
+- The reminder interval can no longer be set below 0 in the settings UI.
+- Dismissing an older verse notification no longer lets a new one stack on top of a newer one that is still open.
+
 ## [1.5.1] - 2026-12-28
 
 ### Fixed

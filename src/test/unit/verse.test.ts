@@ -93,10 +93,15 @@ describe("loadVerses", () => {
 });
 
 describe("verseMinutes", () => {
-  it("keeps 0 (off) and positive numbers, including fractions", () => {
+  it("keeps 0 (off) and numbers from 1 up", () => {
     assert.strictEqual(verseMinutes(0), 0);
+    assert.strictEqual(verseMinutes(1), 1);
     assert.strictEqual(verseMinutes(15), 15);
-    assert.strictEqual(verseMinutes(0.5), 0.5);
+    assert.strictEqual(verseMinutes(1.5), 1.5);
+  });
+  it("treats a fraction below 1 minute as 1", () => {
+    assert.strictEqual(verseMinutes(0.01), 1);
+    assert.strictEqual(verseMinutes(0.5), 1);
   });
   it("falls back to 60 for anything unset or invalid", () => {
     for (const bad of [undefined, null, "30", -5, NaN, {}, true]) {

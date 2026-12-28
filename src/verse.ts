@@ -3,9 +3,12 @@ import { ayahCounts, surahs } from "./catalog";
 
 export const totalAyat = 6236;
 
-/** Minutes between verses from the raw setting value: 0 is off, anything unset or invalid means the default of 60. */
+/** Minutes between verses from the raw setting value: 0 is off, anything unset or invalid means the default of 60, and anything between 0 and 1 counts as 1. */
 export function verseMinutes(v: unknown): number {
-  return typeof v === "number" && v >= 0 ? v : 60;
+  if (typeof v !== "number" || !(v >= 0)) {
+    return 60;
+  }
+  return v > 0 && v < 1 ? 1 : v;
 }
 
 /** A random global ayah number, 1..6236. */
