@@ -18,13 +18,13 @@ Versions use `MAJOR.MINOR.PATCH`, following [Semantic Versioning](https://semver
 
 | Bump | When | Examples |
 |---|---|---|
-| **Patch** `1.0.0 → 1.0.1` | Bug fixes and security fixes that change nothing users must relearn | Fix a crash, fix a dead station URL, find VLC in a new install location, patch a vulnerability |
-| **Minor** `1.0.1 → 1.1.0` | New things that keep every existing setting and command working | Add a reciter or station, add a setting or command, raise the minimum VS Code version |
+| **Patch** `1.0.0 → 1.0.1` | Bug fixes and security fixes that change nothing users must relearn | Fix a crash, fix a dead station URL, find VLC in a new install location, patch a vulnerability, add a reciter or station |
+| **Minor** `1.0.1 → 1.1.0` | New things that keep every existing setting and command working | Add a setting or command, raise the minimum VS Code version |
 | **Major** `1.1.0 → 2.0.0` | Anything that can break a user's setup or habits | Remove or rename a command or setting, change a setting's meaning, remove a station, stop using VLC |
 
 Rules that keep this predictable:
 
-- Pick the highest bump that applies. A release with one fix and one new station is a minor release.
+- Pick the highest bump that applies. A release with one fix and one new setting is a minor release. A new reciter or station alone is a patch.
 - Refactors, tests, CI and docs-only changes don't need their own release. They ship with the next user-visible change.
 - Never reuse or move a version. The Marketplace rejects a version that was already published, and only an admin can move a release tag.
 - Raising `engines.vscode` is a minor bump, and the changelog must say so. Users on older VS Code keep the last version that supports them, so nothing breaks for them. They just stop getting updates.
